@@ -1,0 +1,14 @@
+{% extends "offres/base.html" %}
+{% block title %}Mot de passe modifié | Kaay Job{% endblock %}
+{% block content %}
+<main id="contenu" class="auth">
+    {% include "offres/partials/auth_side.html" with variant="connexion" %}
+    <section class="auth-main">
+        <div class="auth-card">
+            <h1>Mot de passe modifié</h1>
+            <p class="auth-intro">Votre mot de passe a bien été changé. Vous pouvez vous connecter.</p>
+            <a href="{% url 'connexion' %}" class="btn btn-primary btn-block">Se connecter</a>
+        </div>
+    </section>
+</main>
+{% endblock %}

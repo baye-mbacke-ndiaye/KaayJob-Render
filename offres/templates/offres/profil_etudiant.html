@@ -1,0 +1,37 @@
+{% extends "offres/base.html" %}
+
+{% block title %}Mon profil | Kaay Job{% endblock %}
+
+{% block content %}
+<main id="contenu" class="page page-narrow">
+
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Espace candidat</span>
+            <h1>Mon profil</h1>
+            <p class="page-sub">Gérez vos informations personnelles et professionnelles.</p>
+        </div>
+    </div>
+
+    <section class="card profile-summary">
+        <span class="avatar avatar-lg" style="--hue: {{ user.username|length|add:200 }}" aria-hidden="true">{{ user.profil_etudiant.nom_complet|slice:":1"|upper }}</span>
+        <div>
+            <strong>{{ user.profil_etudiant.nom_complet }}</strong>
+            <small>{{ user.profil_etudiant.email }} · {{ user.profil_etudiant.telephone }}</small>
+            <span class="badge badge-info">Compte candidat</span>
+        </div>
+    </section>
+
+    <section class="card">
+        {% if form.non_field_errors %}<div class="alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+
+        <form method="post" enctype="multipart/form-data" class="form form-grid">
+            {% csrf_token %}
+            {% for field in form %}
+                {% include "offres/partials/field.html" with field=field %}
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-block">Enregistrer les modifications</button>
+        </form>
+    </section>
+</main>
+{% endblock %}

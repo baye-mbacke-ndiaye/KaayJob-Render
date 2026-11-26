@@ -1,0 +1,73 @@
+{% extends "offres/base.html" %}
+
+{% block title %}Administration | Kaay Job{% endblock %}
+
+{% block content %}
+<main id="contenu" class="page">
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Administration</span>
+            <h1>Vue d'ensemble</h1>
+            <p class="page-sub">Bonjour {{ user.get_username }}, voici l'activité de la plateforme.</p>
+        </div>
+    </div>
+
+    {% include "offres/gestion/_tabs.html" %}
+
+    <section class="stat-cards stat-cards-3" aria-label="Chiffres clés">
+        <div class="stat-card{% if nb_en_attente %} is-alert{% endif %}"><i class="stat-ico tone-wait bi bi-hourglass-split" aria-hidden="true"></i><span>Offres en attente (exception)</span><strong>{{ nb_en_attente }}</strong><small>Ancien statut à traiter</small></div>
+        <div class="stat-card"><i class="stat-ico tone-ok bi bi-briefcase" aria-hidden="true"></i><span>Offres publiées</span><strong>{{ nb_publiees }}</strong><small>Visibles par les candidats</small></div>
+        <div class="stat-card"><i class="stat-ico tone-info bi bi-building" aria-hidden="true"></i><span>Entreprises</span><strong>{{ nb_entreprises }}</strong><small>Comptes entreprise</small></div>
+        <div class="stat-card"><i class="stat-ico tone-info bi bi-mortarboard" aria-hidden="true"></i><span>Candidats</span><strong>{{ nb_candidats }}</strong><small>Comptes étudiants</small></div>
+        <div class="stat-card"><i class="stat-ico tone-info bi bi-send" aria-hidden="true"></i><span>Candidatures</span><strong>{{ nb_candidatures }}</strong><small>Envoyées au total</small></div>
+        <div class="stat-card"><i class="stat-ico tone-info bi bi-people" aria-hidden="true"></i><span>Comptes</span><strong>{{ nb_comptes }}</strong><small>Tous profils confondus</small></div>
+    </section>
+
+    <section class="card admin-recent" aria-labelledby="titre-actions">
+        <div class="admin-recent-head"><h2 id="titre-actions">Dernières actions</h2><a class="link" href="{% url 'gestion_historique' %}">Tout l'historique</a></div>
+        {% for a in dernieres_actions %}
+            <div class="admin-action"><span class="notif-ico tone-info" aria-hidden="true"><i class="bi bi-shield-check"></i></span><div><strong>{{ a.action }}</strong><small>{{ a.cible }} · par {{ a.auteur_nom|default:"—" }}</small></div><time>{{ a.date|date:"d/m H:i" }}</time></div>
+        {% empty %}
+            <p class="muted">Aucune action enregistrée pour le moment.</p>
+        {% endfor %}
+    </section>
+
+    <h2 class="section-title" style="margin:28px 0 18px">Offres en attente exceptionnelle</h2>
+
+    {% if offres_a_valider %}
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th scope="col">Offre</th><th scope="col">Date limite</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+                {% for offre in offres_a_valider %}
+                <tr>
+                    <td data-label="Offre">
+                        <a href="{% url 'detail_offre' offre.id %}" class="cell-link">{{ offre.titre }}</a>
+                        <span class="cell-sub">{{ offre.entreprise }} · {{ offre.get_type_contrat_display }} — <i class="bi bi-geo-alt offer-location-icon" aria-hidden="true"></i> {{ offre.localisation }}</span>
+                    </td>
+                    <td data-label="Date limite"><span class="offer-date-highlight"><i class="bi bi-calendar-event offer-date-icon" aria-hidden="true"></i> {{ offre.date_limite|date:"j F Y" }}</span></td>
+                    <td class="cell-actions">
+                        <div class="row-actions">
+                            <form method="post" action="{% url 'gestion_offre_action' offre.id 'valider' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="suivant" value="{% url 'gestion_tableau_bord' %}">
+                                <button type="submit" class="btn btn-primary btn-sm">Publier l'offre</button>
+                            </form>
+                            <form method="post" action="{% url 'gestion_offre_action' offre.id 'cloturer' %}" data-confirm="Refuser cette offre ? Elle sera clôturée.">
+                                {% csrf_token %}
+                                <input type="hidden" name="suivant" value="{% url 'gestion_tableau_bord' %}">
+                                <button type="submit" class="btn btn-danger btn-sm">Refuser</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if nb_en_attente > 5 %}<p style="margin-top:14px"><a href="{% url 'gestion_offres' %}?statut=en_attente" class="link">Voir les {{ nb_en_attente }} offres en attente →</a></p>{% endif %}
+    {% else %}
+    <div class="empty"><h3>Aucune offre en attente</h3><p>Les offres publiées normalement sont visibles immédiatement. Aucun ancien dossier en attente.</p></div>
+    {% endif %}
+</main>
+{% endblock %}

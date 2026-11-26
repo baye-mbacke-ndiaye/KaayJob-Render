@@ -1,0 +1,29 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{% block meta_description %}Kaay Job connecte les talents aux meilleures opportunités : emplois, stages et alternances.{% endblock %}">
+    <title>{% block title %}Kaay Job{% endblock %}</title>
+    <meta name="theme-color" content="#101828">
+    <link rel="icon" href="{% static 'offres/logo-kaayjob.svg' %}" type="image/svg+xml">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'offres/kaayjob.css' %}?v=39">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+
+{% include "offres/partials/icons.html" %}
+{% include "offres/partials/header.html" %}
+{% include "offres/partials/notifications.html" %}
+
+{% block content %}{% endblock %}
+
+{% include "offres/partials/footer.html" %}
+
+<button type="button" class="scroll-top" data-top aria-label="Remonter en haut de la page" title="Haut de page"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></button>
+
+<script src="{% static 'offres/kaayjob.js' %}?v=32" defer></script>
+</body>
+</html>

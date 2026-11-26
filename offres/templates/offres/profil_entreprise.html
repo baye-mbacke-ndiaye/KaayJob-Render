@@ -1,0 +1,33 @@
+{% extends "offres/base.html" %}
+{% block title %}Profil de l'entreprise | Kaay Job{% endblock %}
+{% block content %}
+<main id="contenu" class="page page-narrow">
+    <a href="{% url 'tableau_bord_entreprise' %}" class="back">← Retour au tableau de bord</a>
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Espace entreprise</span>
+            <h1>Profil de l'entreprise</h1>
+            <p class="page-sub">Ces informations apparaissent sur vos offres.</p>
+        </div>
+    </div>
+    <section class="card profile-summary">
+        <span class="avatar avatar-lg company-avatar" style="--hue: {{ profil.nom|length|add:120 }}" aria-hidden="true">{{ profil.nom|slice:":2"|upper }}</span>
+        <div>
+            <strong>{{ profil.nom }}</strong>
+            <small>{{ profil.email }} · {{ profil.telephone }}</small>
+            <span class="badge badge-info">Compte entreprise</span>
+        </div>
+    </section>
+
+    <section class="card">
+        {% if form.non_field_errors %}<div class="alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <form method="post" class="form form-grid" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+                {% include "offres/partials/field.html" with field=field %}
+            {% endfor %}
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Enregistrer</button>
+        </form>
+    </section>
+</main>
+{% endblock %}

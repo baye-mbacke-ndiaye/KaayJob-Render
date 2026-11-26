@@ -1,0 +1,173 @@
+{% extends "offres/base.html" %}
+{% load kj_tags %}
+
+{% block title %}Mon espace | Kaay Job{% endblock %}
+
+{% block content %}
+<main class="page enterprise-dashboard">
+    <header class="enterprise-welcome">
+        <div class="enterprise-welcome-copy">
+            <span class="eyebrow">Espace entreprise</span>
+            <h1>Tableau de bord</h1>
+            <p>
+                <strong>{{ profil.nom }}</strong> — Gérez vos offres et suivez vos recrutements.
+            </p>
+        </div>
+        <a href="{% url 'publier_offre' %}" class="btn btn-primary btn-lg">
+            <i class="bi bi-plus-circle" aria-hidden="true"></i> Publier une offre
+        </a>
+    </header>
+
+    <section class="enterprise-stats" aria-label="Résumé de votre activité">
+        <article class="enterprise-stat">
+            <span class="enterprise-stat-icon"><i class="bi bi-briefcase" aria-hidden="true"></i></span>
+            <div><span>Mes offres</span><strong>{{ offres|length }}</strong><small>Annonces dans votre espace</small></div>
+        </article>
+        <article class="enterprise-stat">
+            <span class="enterprise-stat-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <div><span>Candidatures reçues</span><strong>{{ nombre_candidatures }}</strong><small>Tous vos recrutements</small></div>
+        </article>
+        <article class="enterprise-stat is-highlighted">
+            <span class="enterprise-stat-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+            <div><span>En attente</span><strong>{{ candidatures_en_attente }}</strong><small>À examiner</small></div>
+        </article>
+        <article class="enterprise-stat">
+            <span class="enterprise-stat-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+            <div><span>En cours d'étude</span><strong>{{ candidatures_en_cours }}</strong><small>En cours de traitement</small></div>
+        </article>
+        <article class="enterprise-stat">
+            <span class="enterprise-stat-icon"><i class="bi bi-check-circle" aria-hidden="true"></i></span>
+            <div><span>Acceptées</span><strong>{{ candidatures_acceptees }}</strong><small>Décisions positives</small></div>
+        </article>
+        <article class="enterprise-stat enterprise-stat-rejected">
+            <span class="enterprise-stat-icon"><i class="bi bi-x-circle" aria-hidden="true"></i></span>
+            <div><span>Refusées</span><strong>{{ candidatures_refusees }}</strong><small>Décisions enregistrées</small></div>
+        </article>
+    </section>
+
+    <section class="enterprise-panel" aria-labelledby="enterprise-notifications-title">
+        <div class="enterprise-section-head">
+            <div>
+                <span class="eyebrow">Restez informé</span>
+                <h2 id="enterprise-notifications-title">Nouvelles candidatures</h2>
+            </div>
+            {% if notifications_non_lues %}
+                <span class="enterprise-count">{{ notifications_non_lues }} non lue{{ notifications_non_lues|pluralize }}</span>
+            {% endif %}
+        </div>
+        {% if notifications %}
+            <div class="enterprise-notifications">
+                {% for notification in notifications %}
+                    <article class="enterprise-notification{% if not notification.lu %} is-unread{% endif %}">
+                        <span class="enterprise-notification-icon" aria-hidden="true">
+                            <svg class="icon"><use href="#i-users"/></svg>
+                        </span>
+                        <div class="enterprise-notification-copy">
+                            <p>{{ notification.message }}</p>
+                            <small>{{ notification.date_creation|date:"d/m/Y à H:i" }}</small>
+                        </div>
+                        <div class="enterprise-notification-actions">
+                            <a class="btn btn-outline btn-sm" href="{% url 'candidatures_offre' notification.candidature.offre_id %}">
+                                Voir la candidature <span aria-hidden="true">→</span>
+                            </a>
+                            {% if not notification.lu %}
+                                <form method="post" action="{% url 'marquer_notification_entreprise_lue' notification.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-ghost-light btn-sm">Marquer comme lue</button>
+                                </form>
+                            {% else %}
+                                <span class="enterprise-read-state">✓ Lue</span>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="enterprise-empty-notifications">
+                <span class="enterprise-notification-icon" aria-hidden="true">
+                    <svg class="icon"><use href="#i-bolt"/></svg>
+                </span>
+                <p>Aucune nouvelle candidature pour le moment.</p>
+                <small>Les nouvelles candidatures apparaîtront ici.</small>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="enterprise-panel" aria-labelledby="enterprise-candidates-title">
+        <div class="enterprise-section-head">
+            <div>
+                <span class="eyebrow">Recrutement</span>
+                <h2 id="enterprise-candidates-title">Candidatures récentes</h2>
+            </div>
+            <a href="{% url 'candidatures_entreprise' %}" class="btn btn-outline btn-sm">Toutes les candidatures <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="offer-grid cand-grid">
+            {% for c in a_traiter|slice:":6" %}{% include "offres/partials/candidature_carte.html" with candidature=c retour=request.path avec_offre=True %}
+            {% empty %}<p class="muted">Aucune candidature reçue pour le moment.</p>{% endfor %}
+        </div>
+    </section>
+
+    <section class="enterprise-panel enterprise-offers-panel" aria-labelledby="enterprise-offers-title">
+        <div class="enterprise-section-head">
+            <div>
+                <span class="eyebrow">Gérez vos annonces</span>
+                <h2 id="enterprise-offers-title">Toutes mes offres</h2>
+            </div>
+            <span class="enterprise-count">{{ offres|length }} offre{{ offres|length|pluralize }}</span>
+        </div>
+
+    {% if offres %}
+    <div class="offer-grid my-offers">
+        {% for offre in offres %}
+        <article class="offer-card my-offer">
+            <div class="offer-card-top">
+                <div class="company">
+                    <span class="avatar company-avatar" style="--hue: {{ offre.teinte }}" aria-hidden="true">{{ offre.initiales }}</span>
+                    <div class="company-txt">
+                        <strong>{{ offre.get_type_contrat_display }}</strong>
+                        <small><i class="bi bi-geo-alt offer-location-icon" aria-hidden="true"></i> {{ offre.localisation|default:"Lieu non précisé" }}</small>
+                    </div>
+                </div>
+                {% if offre.statut == "en_attente" %}<span class="badge badge-wait">En attente</span>
+                {% elif offre.statut == "fermee" %}<span class="badge badge-closed">Clôturée</span>
+                {% elif offre.date_limite < date_aujourdhui %}<span class="badge badge-danger">Expirée</span>
+                {% else %}<span class="badge badge-ok">Publiée</span>{% endif %}
+            </div>
+
+            <h3><a href="{% url 'detail_offre' offre.id %}">{{ offre.titre }}</a></h3>
+
+            <ul class="meta">
+                {% if offre.secteur_libelle %}<li><i class="bi bi-folder2" aria-hidden="true"></i> {{ offre.secteur_libelle }}</li>{% endif %}
+                <li class="offer-deadline"><i class="bi bi-calendar-event offer-date-icon" aria-hidden="true"></i> <span>Date limite : <strong class="offer-date-value">{{ offre.date_limite|date:"j F Y" }}</strong></span></li>
+            </ul>
+
+            <div class="my-offer-stats">
+                <div><strong>{{ offre.nombre_candidatures }}</strong><span>candidature{{ offre.nombre_candidatures|pluralize }}</span></div>
+                <div class="{% if offre.nombre_a_traiter %}is-todo{% endif %}"><strong>{{ offre.nombre_a_traiter }}</strong><span>à traiter</span></div>
+            </div>
+
+            <div class="my-offer-actions">
+                <a href="{% url 'candidatures_offre' offre.id %}" class="btn btn-primary btn-sm"><i class="bi bi-people" aria-hidden="true"></i> Voir tous les candidats</a>
+                <a href="{% url 'modifier_offre' offre.id %}" class="btn btn-outline btn-sm"><i class="bi bi-pencil-square" aria-hidden="true"></i> Modifier</a>
+                {% if offre.statut != "fermee" %}
+                <form method="post" action="{% url 'cloturer_offre' offre.id %}" data-confirm="Clôturer cette offre ? Elle ne sera plus visible par les candidats.">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-lock" aria-hidden="true"></i> Clôturer</button>
+                </form>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty enterprise-empty-offers">
+        <h3>Aucune offre pour le moment</h3>
+        <p>Publiez votre première annonce pour recevoir des candidatures.</p>
+        <a href="{% url 'publier_offre' %}" class="btn btn-primary">Publier ma première offre</a>
+    </div>
+    {% endif %}
+    </section>
+
+</main>
+{% endblock %}

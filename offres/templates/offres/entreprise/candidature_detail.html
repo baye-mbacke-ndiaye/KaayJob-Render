@@ -1,0 +1,75 @@
+{% extends "offres/base.html" %}
+
+{% block title %}Profil candidat · {{ candidature.etudiant.nom_complet }} | Kaay Job{% endblock %}
+
+{% block content %}
+<main class="page enterprise-dashboard candidate-detail-page">
+    <a href="{{ url_retour }}" class="back">← Retour aux candidatures</a>
+
+    <section class="enterprise-panel candidate-detail-card">
+        <header class="candidate-detail-heading">
+            <span class="candidate-avatar candidate-avatar-large" aria-hidden="true">{{ candidature.etudiant.nom_complet|first|upper }}</span>
+            <div>
+                <span class="eyebrow">Profil candidat · {{ profil.nom }}</span>
+                <h1>{{ candidature.etudiant.nom_complet }}</h1>
+                <p>{{ candidature.etudiant.filiere|default:"Formation non renseignée" }}</p>
+            </div>
+            {% if candidature.statut == "acceptee" %}<span class="badge badge-ok">{{ candidature.get_statut_display }}</span>
+            {% elif candidature.statut == "refusee" %}<span class="badge badge-danger">{{ candidature.get_statut_display }}</span>
+            {% elif candidature.statut == "en_cours" %}<span class="badge badge-info">{{ candidature.get_statut_display }}</span>
+            {% else %}<span class="badge badge-wait">En attente</span>{% endif %}
+        </header>
+
+        <div class="candidate-detail-grid">
+            <section>
+                <span class="eyebrow">Informations personnelles</span>
+                <dl class="candidate-detail-list">
+                    <div><dt>E-mail</dt><dd><a href="mailto:{{ candidature.etudiant.email }}">{{ candidature.etudiant.email }}</a></dd></div>
+                    <div><dt>Téléphone</dt><dd><a href="tel:{{ candidature.etudiant.telephone }}">{{ candidature.etudiant.telephone }}</a></dd></div>
+                    <div><dt>Offre concernée</dt><dd><a href="{% url 'candidatures_offre' candidature.offre_id %}">{{ candidature.offre.titre }}</a></dd></div>
+                    <div><dt>Date de candidature</dt><dd>{{ candidature.date_candidature|date:"d/m/Y à H:i" }}</dd></div>
+                </dl>
+            </section>
+            <section>
+                <span class="eyebrow">Parcours académique</span>
+                <dl class="candidate-detail-list">
+                    <div><dt>Formation</dt><dd>{{ candidature.etudiant.filiere|default:"Non renseignée" }}</dd></div>
+                    <div><dt>Niveau d'études</dt><dd>{{ candidature.etudiant.get_niveau_etudes_display|default:"Non renseigné" }}</dd></div>
+                    <div><dt>Année d'études</dt><dd>{{ candidature.etudiant.get_annee_etudes_display|default:"Non renseignée" }}</dd></div>
+                </dl>
+            </section>
+        </div>
+
+        <section class="candidate-detail-section">
+            <span class="eyebrow">Compétences</span>
+            {% if candidature.etudiant.competences %}
+                <p class="candidate-detail-copy">{{ candidature.etudiant.competences|linebreaksbr }}</p>
+            {% else %}
+                <p class="muted">Aucune compétence renseignée.</p>
+            {% endif %}
+        </section>
+
+        <section class="candidate-detail-section">
+            <span class="eyebrow">Lettre de motivation</span>
+            {% if candidature.lettre_motivation %}
+                <p class="candidate-detail-copy">{{ candidature.lettre_motivation|linebreaksbr }}</p>
+            {% else %}
+                <p class="muted">Aucune lettre de motivation jointe.</p>
+            {% endif %}
+        </section>
+
+        <footer class="candidate-detail-actions">
+            {% if candidature.cv or candidature.etudiant.cv %}
+                <a href="{% url 'telecharger_cv_candidature' candidature.id %}" class="btn btn-outline">
+                    <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> Télécharger le CV
+                </a>
+            {% else %}
+                <span class="muted">Aucun CV fourni</span>
+            {% endif %}
+            <div class="candidate-status-actions">
+                {% include "offres/partials/entreprise/candidate_status_actions.html" with candidature=candidature url_retour=url_retour %}
+            </div>
+        </footer>
+    </section>
+</main>
+{% endblock %}

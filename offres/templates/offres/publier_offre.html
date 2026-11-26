@@ -1,0 +1,34 @@
+{% extends "offres/base.html" %}
+
+{% block title %}{% if mode_edition %}Modifier l'offre{% else %}Publier une offre{% endif %} | Kaay Job{% endblock %}
+
+{% block content %}
+<main id="contenu" class="page page-narrow">
+    <a href="{% url 'tableau_bord_entreprise' %}" class="back">← Retour à mes offres</a>
+
+    <section class="card">
+        <h1>{% if mode_edition %}Modifier l'offre{% else %}Publier une offre{% endif %}</h1>
+        <p class="card-intro">
+            {% if mode_edition %}
+                Mettez à jour les informations de « {{ offre.titre }} ».
+            {% else %}
+                Présentez votre opportunité aux candidats. Votre offre sera visible immédiatement par les candidats.
+            {% endif %}
+        </p>
+
+        {% if form.non_field_errors %}<div class="alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+
+        <form method="post" class="form form-grid" style="margin-top:24px">
+            {% csrf_token %}
+            {% for field in form %}
+                {% include "offres/partials/field.html" with field=field %}
+            {% endfor %}
+            <datalist id="communes-suggestions"></datalist>
+            {{ localites_par_region|json_script:"localites-par-region" }}
+            <button type="submit" class="btn btn-primary btn-block">
+                {% if mode_edition %}Enregistrer les modifications{% else %}Envoyer l'offre{% endif %}
+            </button>
+        </form>
+    </section>
+</main>
+{% endblock %}

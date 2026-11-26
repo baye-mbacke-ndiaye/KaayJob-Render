@@ -1,0 +1,406 @@
+{% extends "offres/base.html" %}
+{% load static %}
+
+{% block title %}Kaay Job | Trouvez l'opportunité qui booste votre carrière{% endblock %}
+{% block meta_description %}Consultez des offres d'emploi, stages et alternances proposées par les meilleures entreprises.{% endblock %}
+
+{% block content %}
+<main id="contenu">
+
+    <!-- ========== HERO ========== -->
+    <section class="hero" id="accueil">
+        <div class="hero-inner">
+
+            <div class="hero-content hero-anim">
+                <span class="pill"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg> Votre avenir commence ici</span>
+
+                <h1>
+                    Trouvez l'opportunité<br>
+                    qui booste <span class="accent">votre carrière</span>
+                </h1>
+
+                <p>
+                    Consultez des offres d'emploi, stages et alternances
+                    proposées par les meilleures entreprises.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="#offres" class="btn btn-primary btn-lg">
+                        Rechercher une offre <span aria-hidden="true">→</span>
+                    </a>
+                    {% if user.is_authenticated and user.profil_entreprise %}
+                        <a href="{% url 'publier_offre' %}" class="btn btn-light btn-lg"><i class="bi bi-plus-circle" aria-hidden="true"></i> Publier une offre</a>
+                    {% elif not user.is_authenticated %}
+                        <a href="{% url 'inscription_entreprise' %}" class="btn btn-light btn-lg"><i class="bi bi-plus-circle" aria-hidden="true"></i> Publier une offre</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if user.is_authenticated %}
+            <aside class="hero-stats hero-anim hero-anim-2" aria-label="Kaay Job en chiffres">
+                <div class="hero-stat">
+                    <span class="hero-stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-briefcase"/></svg></span>
+                    <div><strong data-count>{{ stat_offres }}</strong><small>Offre{{ stat_offres|pluralize }} disponible{{ stat_offres|pluralize }}</small></div>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg></span>
+                    <div><strong data-count>{{ stat_entreprises }}</strong><small>Entreprise{{ stat_entreprises|pluralize }} partenaire{{ stat_entreprises|pluralize }}</small></div>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span>
+                    <div><strong data-count>{{ stat_candidats }}</strong><small>Candidat{{ stat_candidats|pluralize }} inscrit{{ stat_candidats|pluralize }}</small></div>
+                </div>
+            </aside>
+            {% else %}
+            <div class="hero-art hero-anim hero-anim-2">
+                <img src="{% static 'offres/hero-recrutement.svg' %}" width="560" height="480"
+                     alt="Illustration : un candidat suit sa candidature jusqu'à la réponse positive de l'entreprise">
+            </div>
+            {% endif %}
+
+        </div>
+    </section>
+
+    <!-- ========== BARRE DE RECHERCHE ========== -->
+    <form method="get" action="{% url 'rechercher_offres' %}#offres" class="search" role="search">
+        <label class="search-field search-text">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input type="search" name="q" value="{{ mot_cle }}"
+                   placeholder="Rechercher une offre… (titre, entreprise, compétence)"
+                   aria-label="Rechercher par titre, entreprise ou compétence">
+        </label>
+
+        <label class="search-field">
+            <svg class="icon" aria-hidden="true"><use href="#i-briefcase"/></svg>
+            <select name="type" aria-label="Type de contrat">
+                <option value="">Tous les types</option>
+                {% for valeur, libelle in types_contrat %}
+                    <option value="{{ valeur }}"{% if valeur == type_contrat %} selected{% endif %}>{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label class="search-field">
+            <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+            <select name="lieu" aria-label="Localisation">
+                <option value="">Toutes les localisations</option>
+                {% for lieu in localisations %}
+                    <option value="{{ lieu }}"{% if lieu == localisation %} selected{% endif %}>{{ lieu }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label class="search-field">
+            <svg class="icon" aria-hidden="true"><use href="#i-building"/></svg>
+            <select name="secteur" aria-label="Secteur d'activité">
+                <option value="">Tous les secteurs</option>
+                {% for valeur, libelle in secteurs %}
+                    <option value="{{ valeur }}"{% if valeur == secteur %} selected{% endif %}>{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label class="search-field">
+            <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+            <input type="date" name="avant" value="{{ avant }}" aria-label="Date limite au plus tard le" title="Date limite au plus tard le">
+        </label>
+
+        <button type="submit" class="btn btn-primary">Rechercher</button>
+    </form>
+
+    <!-- ========== RECHERCHES POPULAIRES ========== -->
+    {% if not filtre_actif %}
+    <nav class="quick" aria-label="Recherches populaires">
+        <span>Recherches populaires :</span>
+        <a href="{% url 'rechercher_offres' %}?type=stage#offres">Stages</a>
+        <a href="{% url 'rechercher_offres' %}?type=emploi#offres">Emplois</a>
+        <a href="{% url 'rechercher_offres' %}?type=alternance#offres">Alternances</a>
+        <a href="{% url 'rechercher_offres' %}?lieu=Dakar#offres">Dakar</a>
+    </nav>
+    {% endif %}
+
+    <!-- ========== OFFRES ========== -->
+    <section class="offers" id="offres">
+
+        <div class="offers-head">
+            <h2>
+                {% if filtre_actif %}Résultats de la recherche{% else %}Offres d'emploi récentes{% endif %}
+                <small class="count" aria-live="polite">
+                    {{ total_offres }} offre{{ total_offres|pluralize }}
+                </small>
+            </h2>
+
+            {% if filtre_actif %}
+                <a href="{% url 'rechercher_offres' %}#offres" class="link">Effacer les filtres ✕</a>
+            {% elif liste_reduite %}
+                <a href="{% url 'rechercher_offres' %}?tous=1#offres" class="link">Voir toutes les offres →</a>
+            {% endif %}
+        </div>
+
+        <div class="offer-grid">
+            {% for offre in offres %}
+                <article class="offer-card reveal">
+
+                    <div class="offer-card-top">
+                        <div class="company">
+                            <span class="avatar company-avatar" style="--hue: {{ offre.teinte }}" aria-hidden="true">{{ offre.initiales }}</span>
+                            <div class="company-txt">
+                                <strong>{{ offre.entreprise }}</strong>
+                                <small><i class="bi bi-geo-alt offer-location-icon" aria-hidden="true"></i> {{ offre.localisation|default:"Lieu non précisé" }}</small>
+                            </div>
+                        </div>
+                        <span class="badge badge-type type-{{ offre.type_contrat }}">{{ offre.get_type_contrat_display }}</span>
+                    </div>
+
+                    <h3><a href="{% url 'detail_offre' offre.id %}">{{ offre.titre }}</a>{% if offre.est_nouvelle %} <span class="badge badge-new">Nouveau</span>{% endif %}</h3>
+
+                    <ul class="meta">
+                        {% if offre.secteur_libelle %}<li><i class="bi bi-folder2" aria-hidden="true"></i> {{ offre.secteur_libelle }}</li>{% endif %}
+                        <li class="offer-deadline">
+                            <i class="bi bi-calendar-event offer-date-icon" aria-hidden="true"></i>
+                            <span>Date limite : <strong class="offer-date-value">{{ offre.date_limite|date:"j F Y" }}</strong></span>
+                            <span class="badge {% if offre.delai_urgent %}badge-wait{% else %}badge-ok{% endif %}">{% if offre.jours_restants == 0 %}Dernier jour{% else %}J-{{ offre.jours_restants }}{% endif %}</span>
+                        </li>
+                    </ul>
+
+                    <p class="offer-desc">{{ offre.description|truncatewords:18 }}</p>
+
+                    <div class="offer-foot">
+                        <span class="offer-foot-company"><i class="bi bi-clock" aria-hidden="true"></i> Publiée {{ offre.anciennete }}</span>
+                        <a href="{% url 'detail_offre' offre.id %}" class="btn btn-primary btn-sm">
+                            Voir l'offre <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </div>
+
+                </article>
+            {% empty %}
+                <div class="empty">
+                    <div><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></div>
+                    <h3>Aucune offre trouvée</h3>
+                    <p>Essayez un autre mot-clé ou modifiez les filtres pour découvrir de nouvelles possibilités.</p>
+                    {% if filtre_actif %}
+                        <a href="{% url 'rechercher_offres' %}#offres" class="btn btn-primary">Afficher toutes les offres</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        {% include "offres/partials/pagination.html" with ancre="#offres" %}
+    </section>
+
+    <!-- ========== SECTEURS ========== -->
+    {% if secteurs_populaires and not filtre_actif %}
+    <section class="band" id="secteurs" aria-labelledby="titre-secteurs">
+        <div class="band-inner">
+            <header class="sec-head reveal">
+                <span class="eyebrow">Explorer</span>
+                <h2 id="titre-secteurs">Parcourir les offres par secteur</h2>
+                <p>Choisissez un domaine d'activité et découvrez les entreprises qui recrutent.</p>
+            </header>
+            <ul class="sector-grid reveal">
+                {% for s in secteurs_populaires %}
+                <li>
+                    <a href="{% url 'rechercher_offres' %}?secteur={{ s.valeur|urlencode }}#offres" class="sector-card">
+                        <span class="sector-ico"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg></span>
+                        <span class="sector-txt"><strong>{{ s.libelle }}</strong><small>{{ s.nb }} offre{{ s.nb|pluralize }}</small></span>
+                        <span class="sector-go" aria-hidden="true">→</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- ========== DEUX ESPACES ========== -->
+    <section class="band band-soft" id="espaces" aria-labelledby="titre-espaces">
+        <div class="band-inner">
+            <header class="sec-head reveal">
+                <span class="eyebrow">Pour tous</span>
+                <h2 id="titre-espaces">Un espace pour chaque profil</h2>
+                <p>Que vous cherchiez une opportunité ou un talent, Kaay Job simplifie chaque étape.</p>
+            </header>
+
+            <div class="audience reveal">
+                <article class="aud-card">
+                    <span class="aud-ico"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span>
+                    <h3>Je cherche un job</h3>
+                    <p>Étudiants et jeunes diplômés : trouvez un emploi, un stage ou une alternance.</p>
+                    <ul class="ticks">
+                        <li>Recherche par type, lieu, secteur et date limite</li>
+                        <li>Candidature en ligne avec votre CV PDF</li>
+                        <li>Suivi de vos candidatures étape par étape</li>
+                        <li>Notification à chaque décision de l'entreprise</li>
+                    </ul>
+                    {% if user.is_authenticated and user.profil_etudiant %}
+                        <a href="{% url 'mes_candidatures' %}" class="btn btn-primary">Mes candidatures</a>
+                    {% elif not user.is_authenticated %}
+                        <a href="{% url 'inscription' %}" class="btn btn-primary">Créer mon compte candidat</a>
+                    {% else %}
+                        <a href="#offres" class="btn btn-primary">Voir les offres</a>
+                    {% endif %}
+                </article>
+
+                <article class="aud-card aud-dark">
+                    <span class="aud-ico"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg></span>
+                    <h3>Je suis recruteur</h3>
+                    <p>Entreprises : publiez vos offres et recevez des candidatures qualifiées.</p>
+                    <ul class="ticks">
+                        <li>Publication d'une offre en quelques minutes</li>
+                        <li>Candidatures et CV centralisés au même endroit</li>
+                        <li>Mise à l'étude, acceptation ou refus en un clic</li>
+                        <li>Alerte à chaque nouvelle candidature reçue</li>
+                    </ul>
+                    {% if user.is_authenticated and user.profil_entreprise %}
+                        <a href="{% url 'publier_offre' %}" class="btn btn-light">Publier une offre</a>
+                    {% elif not user.is_authenticated %}
+                        <a href="{% url 'inscription_entreprise' %}" class="btn btn-light">Inscrire mon entreprise</a>
+                    {% endif %}
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== COMMENT ÇA MARCHE ========== -->
+    <section class="band" id="etapes" aria-labelledby="titre-etapes">
+        <div class="band-inner">
+            <header class="sec-head reveal">
+                <span class="eyebrow">Simple et rapide</span>
+                <h2 id="titre-etapes">Comment ça marche ?</h2>
+            </header>
+            <ol class="steps reveal">
+                <li class="step">
+                    <span class="step-ico"><svg class="icon" aria-hidden="true"><use href="#i-user-plus"/></svg></span>
+                    <h3>Créez votre compte</h3>
+                    <p>Inscrivez-vous gratuitement comme candidat ou comme entreprise.</p>
+                </li>
+                <li class="step">
+                    <span class="step-ico"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></span>
+                    <h3>Postulez ou publiez</h3>
+                    <p>Déposez votre candidature avec votre CV, ou publiez votre offre.</p>
+                </li>
+                <li class="step">
+                    <span class="step-ico"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></span>
+                    <h3>Suivez les réponses</h3>
+                    <p>Chaque décision est notifiée : plus de dossier perdu.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ========== À PROPOS ========== -->
+    <section class="band band-soft" id="apropos" aria-labelledby="titre-apropos">
+        <div class="band-inner">
+            <header class="sec-head reveal">
+                <span class="eyebrow">À propos</span>
+                <h2 id="titre-apropos">Rapprocher les talents et les entreprises qui recrutent</h2>
+                <p>Kaay Job est une plateforme de recrutement pensée pour les étudiants, les jeunes diplômés et les entreprises du Sénégal.</p>
+            </header>
+
+            <div class="about reveal">
+                <div class="about-text">
+                    <h3>Notre mission</h3>
+                    <p>Trouver un premier emploi, un stage ou une alternance reste difficile : les offres sont dispersées et les candidatures se perdent. Du côté des entreprises, recevoir et trier les dossiers prend du temps.</p>
+                    <p>Kaay Job rassemble les offres au même endroit, permet de postuler en ligne avec un CV PDF et informe chaque candidat de la décision prise. Les entreprises publient leurs annonces et traitent les candidatures depuis un seul espace.</p>
+                </div>
+                <ul class="about-values">
+                    <li><span class="about-ico"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></span><div><strong>Transparence</strong><small>Chaque candidature a un statut clair et le candidat est notifié.</small></div></li>
+                    <li><span class="about-ico"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><div><strong>Confidentialité</strong><small>Mots de passe chiffrés, CV accessibles à l'entreprise concernée seulement.</small></div></li>
+                    <li><span class="about-ico"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></span><div><strong>Simplicité</strong><small>Un compte, une candidature en quelques minutes, un suivi sur tout appareil.</small></div></li>
+                </ul>
+            </div>
+
+            <div class="team reveal">
+                <h3>L'équipe</h3>
+                <p class="team-sub">Projet réalisé à l'Université Cheikh Ahmadou Bamba (UCAB), Licence 3, 2025–2026, dans le cours de Programmation Orientée Objet encadré par Dre Maty SENE.</p>
+                <ul class="team-list">
+                    <li><img  src="{% static 'offres/equipe/cheikhouna.png' %}" alt="Photo de Cheikhouna Ndiaye" width="100" height="100" loading="lazy"><strong>Cheikhouna Ndiaye</strong></li>
+                    <li><img  src="{% static 'offres/equipe/mbacke.png' %}" alt="Photo de Mbacke Ndiaye" width="100" height="100" loading="lazy"><strong>Mbacke Ndiaye</strong></li>
+                    <li><img  src="{% static 'offres/equipe/ngone.png' %}" alt="Photo de Ngoné Faye" width="100" height="100" loading="lazy"><strong>Ngoné Faye</strong></li>
+                    <li><img  src="{% static 'offres/equipe/moussa.png' %}" alt="Photo de Moussa Ndiaye" width="100" height="100" loading="lazy"><strong>Moussa Ndiaye</strong></li>
+                    <li><img  src="{% static 'offres/equipe/marietou.png' %}" alt="Photo de Mariétou Sy" width="100" height="100" loading="lazy"><strong>Mariétou Sy</strong></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== QUESTIONS FRÉQUENTES ========== -->
+    <section class="band" id="faq" aria-labelledby="titre-faq">
+        <div class="band-inner faq-wrap">
+            <header class="sec-head reveal">
+                <span class="eyebrow">Besoin d'aide ?</span>
+                <h2 id="titre-faq">Questions fréquentes</h2>
+            </header>
+            <div class="faq reveal">
+                <details open><summary>L'inscription est-elle gratuite ?</summary><p>Oui. Candidats et entreprises créent un compte sans frais, puis accèdent à leur espace.</p></details>
+                <details><summary>Quel document faut-il pour postuler ?</summary><p>Un CV au format PDF de 5 Mo maximum. Une lettre de motivation peut s'y ajouter.</p></details>
+                <details><summary>Comment savoir où en est ma candidature ?</summary><p>Depuis « Candidatures », chaque dossier affiche son statut : soumise, en cours d'étude, acceptée ou refusée. Vous recevez aussi une notification à chaque changement.</p></details>
+                <details><summary>Mon CV est-il protégé ?</summary><p>Oui. Seule l'entreprise qui reçoit votre candidature peut télécharger votre CV, et seuls les fichiers PDF sont acceptés.</p></details>
+                <details><summary>Comment publier une offre ?</summary><p>Inscrivez votre entreprise, puis utilisez « Publier une offre ». Elle apparaît tout de suite dans la liste et vous recevez les candidatures dans votre espace.</p></details>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== CONTACT ========== -->
+    <section class="band band-soft" id="contact" aria-labelledby="titre-contact">
+        <div class="band-inner">
+            <header class="sec-head reveal">
+                <span class="eyebrow">Contact</span>
+                <h2 id="titre-contact">Une question ? Écrivez-nous</h2>
+                <p>Une suggestion, un souci technique ou une demande de partenariat : nous vous répondons rapidement.</p>
+            </header>
+
+            <div class="contact reveal">
+                <form method="post" action="{% url 'contact' %}" class="contact-form" novalidate>
+                    <div class="hp" aria-hidden="true"><label>Ne pas remplir <input type="text" name="site_web" tabindex="-1" autocomplete="off"></label></div>
+                    {% csrf_token %}
+                    <div class="contact-row">
+                        {% include "offres/partials/field.html" with field=contact_form.nom %}
+                        {% include "offres/partials/field.html" with field=contact_form.email %}
+                    </div>
+                    {% include "offres/partials/field.html" with field=contact_form.sujet %}
+                    {% include "offres/partials/field.html" with field=contact_form.message %}
+                    <button type="submit" class="btn btn-primary btn-lg">Envoyer le message <span aria-hidden="true">→</span></button>
+                </form>
+
+                <aside class="contact-info">
+                    <span class="eyebrow">Kaay Job</span>
+                    <h3>Parlons de votre projet</h3>
+                    <p>Notre équipe est à votre écoute pour vous accompagner dans vos démarches.</p>
+                    <ul>
+                        <li><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><div><strong>E-mail</strong><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></div></li>
+                        <li><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><div><strong>Lieu</strong>UCAB, Dakar, Sénégal</div></li>
+                        <li><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><div><strong>Délai de réponse</strong>Sous quelques jours ouvrés</div></li>
+                    </ul>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== APPEL À L'ACTION ========== -->
+    <section class="cta" aria-labelledby="titre-cta">
+        <div class="cta-inner">
+            <div>
+                <h2 id="titre-cta">Prêt à lancer votre carrière<br>ou votre prochain recrutement ?</h2>
+                <p>Rejoignez Kaay Job et connectez-vous aux opportunités qui comptent.</p>
+            </div>
+            <div class="cta-actions">
+                {% if user.is_authenticated %}
+                    <a href="#offres" class="btn btn-primary btn-lg">Voir les offres</a>
+                {% else %}
+                    <a href="{% url 'inscription' %}" class="btn btn-primary btn-lg">S’inscrire gratuitement</a>
+                    <a href="{% url 'inscription_entreprise' %}" class="btn btn-light btn-lg"><i class="bi bi-plus-circle" aria-hidden="true"></i> Publier une offre</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== ARGUMENTS ========== -->
+    <section class="benefits reveal" aria-label="Pourquoi Kaay Job">
+        <div class="benefit"><svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg><strong>Boostez votre carrière</strong><small>Accédez aux meilleures opportunités</small></div>
+        <div class="benefit"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><strong>Postulez en toute confiance</strong><small>Sécurité et confidentialité garanties</small></div>
+        <div class="benefit"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><strong>Connectez-vous aux entreprises</strong><small>Construisez votre avenir professionnel</small></div>
+        <div class="benefit"><svg class="icon" aria-hidden="true"><use href="#i-headset"/></svg><strong>Un accompagnement dédié</strong><small>Notre équipe est à votre écoute</small></div>
+    </section>
+
+</main>
+{% endblock %}

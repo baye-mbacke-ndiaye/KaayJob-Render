@@ -1,0 +1,31 @@
+{% extends "offres/base.html" %}
+
+{% block title %}Postuler à une offre | Kaay Job{% endblock %}
+{% block meta_description %}Envoyez votre candidature à cette offre sur Kaay Job.{% endblock %}
+
+{% block content %}
+<main id="contenu" class="page page-narrow">
+    <a href="{% url 'detail_offre' offre.id %}" class="back">← Retour à l'offre</a>
+
+    <section class="card">
+        <h1>Déposer ma candidature</h1>
+        <p class="card-intro">Complétez les informations ci-dessous pour postuler.</p>
+
+        <div class="offer-summary">
+            <h2>{{ offre.titre }}</h2>
+            <p>{{ offre.entreprise }} · <span class="offer-summary-location"><i class="bi bi-geo-alt offer-location-icon" aria-hidden="true"></i> {{ offre.localisation|default:"Localisation non précisée" }}</span></p>
+        </div>
+
+        {% if form.non_field_errors %}<div class="alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+
+        <form method="post" enctype="multipart/form-data" class="form">
+            {% csrf_token %}
+            {% for field in form %}
+                {% include "offres/partials/field.html" with field=field %}
+                {% if field.name == "cv" %}<small class="help" style="margin-top:-12px">Format PDF uniquement, 5 Mo maximum.</small>{% endif %}
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-block">Envoyer ma candidature</button>
+        </form>
+    </section>
+</main>
+{% endblock %}

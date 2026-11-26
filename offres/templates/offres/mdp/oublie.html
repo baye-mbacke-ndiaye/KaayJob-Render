@@ -1,0 +1,19 @@
+{% extends "offres/base.html" %}
+{% block title %}Mot de passe oublié | Kaay Job{% endblock %}
+{% block content %}
+<main id="contenu" class="auth">
+    {% include "offres/partials/auth_side.html" with variant="connexion" %}
+    <section class="auth-main">
+        <div class="auth-card">
+            <h1>Mot de passe oublié</h1>
+            <p class="auth-intro">Entrez l'adresse e-mail de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
+            <form method="post" class="form" novalidate>
+                {% csrf_token %}
+                {% for field in form %}{% include "offres/partials/field.html" with field=field %}{% endfor %}
+                <button type="submit" class="btn btn-primary btn-block">Envoyer le lien</button>
+            </form>
+            <p class="auth-alt"><a href="{% url 'connexion' %}">Retour à la connexion</a></p>
+        </div>
+    </section>
+</main>
+{% endblock %}

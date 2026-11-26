@@ -1,0 +1,32 @@
+{# Un champ de formulaire. Paramètre : field #}
+{% if field.field.widget.input_type == "hidden" %}
+    {{ field }}
+{% else %}
+<div class="field{% if field.errors %} has-error{% endif %}">
+    {{ field.label_tag }}
+
+    {% if field.field.widget.input_type == "password" %}
+        <div class="password">
+            {{ field }}
+            <button type="button" class="password-toggle" data-toggle-password aria-pressed="false"
+                    aria-label="Afficher le mot de passe" title="Afficher le mot de passe"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+        </div>
+    {% elif field.field.widget.input_type == "file" %}
+        <div class="file-picker" data-file-picker>
+            {{ field }}
+            <div class="file-selection">
+                <small class="help" data-file-name aria-live="polite"></small>
+                <button type="button" class="btn btn-outline btn-sm" data-clear-file hidden>
+                    Annuler ce choix
+                </button>
+            </div>
+        </div>
+    {% else %}
+        {{ field }}
+    {% endif %}
+
+    {% if field.help_text %}<small class="help">{{ field.help_text|safe }}</small>{% endif %}
+
+    {% for error in field.errors %}<small class="error" role="alert">{{ error }}</small>{% endfor %}
+</div>
+{% endif %}

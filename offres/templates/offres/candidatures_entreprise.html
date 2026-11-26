@@ -1,0 +1,47 @@
+{% extends "offres/base.html" %}
+{% block title %}Toutes les candidatures | Kaay Job{% endblock %}
+{% block content %}
+<main id="contenu" class="page page-cand">
+    <a href="{% url 'tableau_bord_entreprise' %}" class="back">← Retour au tableau de bord</a>
+
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Espace entreprise</span>
+            <h1>Candidatures reçues</h1>
+            <p class="page-sub">{{ profil.nom }} · {{ chiffres.total }} candidature{{ chiffres.total|pluralize }} au total</p>
+        </div>
+    </div>
+
+    <nav class="tabs" aria-label="Filtrer par statut">
+        <a href="?{% if offre_id %}offre={{ offre_id }}{% endif %}" class="{% if not statut %}is-active{% endif %}">Toutes <span class="tab-count">{{ chiffres.total }}</span></a>
+        <a href="?statut=en_attente{% if offre_id %}&offre={{ offre_id }}{% endif %}" class="{% if statut == 'en_attente' %}is-active{% endif %}">Soumises <span class="tab-count">{{ chiffres.en_attente }}</span></a>
+        <a href="?statut=en_cours{% if offre_id %}&offre={{ offre_id }}{% endif %}" class="{% if statut == 'en_cours' %}is-active{% endif %}">En cours d'étude <span class="tab-count">{{ chiffres.en_cours }}</span></a>
+        <a href="?statut=acceptee{% if offre_id %}&offre={{ offre_id }}{% endif %}" class="{% if statut == 'acceptee' %}is-active{% endif %}">Acceptées <span class="tab-count">{{ chiffres.acceptee }}</span></a>
+        <a href="?statut=refusee{% if offre_id %}&offre={{ offre_id }}{% endif %}" class="{% if statut == 'refusee' %}is-active{% endif %}">Refusées <span class="tab-count">{{ chiffres.refusee }}</span></a>
+    </nav>
+
+    <form method="get" class="filter-bar">
+        {% if statut %}<input type="hidden" name="statut" value="{{ statut }}">{% endif %}
+        <label for="filtre-offre" class="sr-only">Filtrer par offre</label>
+        <select id="filtre-offre" name="offre" onchange="this.form.submit()">
+            <option value="">Toutes mes offres</option>
+            {% for o in mes_offres %}<option value="{{ o.id }}"{% if offre_id == o.id|stringformat:"s" %} selected{% endif %}>{{ o.titre }}</option>{% endfor %}
+        </select>
+        <noscript><button class="btn btn-outline btn-sm" type="submit">Filtrer</button></noscript>
+    </form>
+
+    {% if candidatures %}
+        <div class="offer-grid cand-grid">
+            {% for candidature in candidatures %}
+                {% include "offres/partials/candidature_carte.html" with candidature=candidature retour=request.get_full_path avec_offre=True %}
+            {% endfor %}
+        </div>
+        {% include "offres/partials/pagination.html" %}
+    {% else %}
+        <div class="empty">
+            <h3>Aucune candidature</h3>
+            <p>{% if statut or offre_id %}Aucune candidature ne correspond à ce filtre.{% else %}Les candidatures apparaîtront ici lorsque des étudiants postuleront à vos offres.{% endif %}</p>
+        </div>
+    {% endif %}
+</main>
+{% endblock %}

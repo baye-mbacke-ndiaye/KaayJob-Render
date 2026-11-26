@@ -1,0 +1,23 @@
+{% extends "offres/base.html" %}
+{% block title %}Historique | Administration Kaay Job{% endblock %}
+{% block content %}
+<main id="contenu" class="page">
+    <div class="page-head"><div><span class="eyebrow">Administration</span><h1>Historique des actions</h1></div></div>
+    {% include "offres/gestion/_tabs.html" %}
+    {% if actions %}
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th scope="col">Date</th><th scope="col">Administrateur</th><th scope="col">Action</th><th scope="col">Concerne</th></tr></thead>
+            <tbody>
+            {% for a in actions %}
+                <tr><td data-label="Date">{{ a.date|date:"d/m/Y H:i" }}</td><td data-label="Administrateur">{{ a.auteur_nom|default:"—" }}</td><td data-label="Action">{{ a.action }}</td><td data-label="Concerne">{{ a.cible }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "offres/partials/pagination.html" %}
+    {% else %}
+        <div class="empty"><h3>Aucune action enregistrée</h3><p>Les validations, clôtures, suppressions et gestions de comptes apparaîtront ici.</p></div>
+    {% endif %}
+</main>
+{% endblock %}

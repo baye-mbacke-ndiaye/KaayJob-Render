@@ -1,0 +1,14 @@
+{% extends "offres/base.html" %}
+{% block title %}Vérifiez votre boîte mail | Kaay Job{% endblock %}
+{% block content %}
+<main id="contenu" class="auth">
+    {% include "offres/partials/auth_side.html" with variant="connexion" %}
+    <section class="auth-main">
+        <div class="auth-card">
+            <h1>Vérifiez votre boîte mail</h1>
+            <p class="auth-intro">Si un compte correspond à cette adresse, un e-mail contenant un lien de réinitialisation vient d'être envoyé. Pensez à regarder dans les courriers indésirables.</p>
+            <a href="{% url 'connexion' %}" class="btn btn-primary btn-block">Retour à la connexion</a>
+        </div>
+    </section>
+</main>
+{% endblock %}

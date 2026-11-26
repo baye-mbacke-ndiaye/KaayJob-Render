@@ -1,0 +1,51 @@
+<article class="candidate candidate-professional">
+    <div class="candidate-profile-heading">
+        <span class="candidate-avatar" aria-hidden="true">{{ candidature.etudiant.nom_complet|first|upper }}</span>
+        <div class="candidate-identity">
+            <a class="candidate-name" href="{% url 'detail_candidature_entreprise' candidature.id %}?retour={{ url_retour|urlencode }}">
+                {{ candidature.etudiant.nom_complet }}
+            </a>
+            <span class="candidate-applied-for">{{ candidature.offre.titre }}</span>
+            <span class="candidate-applied-date">Candidature reçue le {{ candidature.date_candidature|date:"d/m/Y à H:i" }}</span>
+        </div>
+        {% if candidature.statut == "acceptee" %}<span class="badge badge-ok">{{ candidature.get_statut_display }}</span>
+        {% elif candidature.statut == "refusee" %}<span class="badge badge-danger">{{ candidature.get_statut_display }}</span>
+        {% elif candidature.statut == "en_cours" %}<span class="badge badge-info">{{ candidature.get_statut_display }}</span>
+        {% else %}<span class="badge badge-wait">En attente</span>{% endif %}
+    </div>
+
+    <div class="candidate-facts">
+        <div><span>E-mail</span><a href="mailto:{{ candidature.etudiant.email }}">{{ candidature.etudiant.email }}</a></div>
+        <div><span>Téléphone</span><a href="tel:{{ candidature.etudiant.telephone }}">{{ candidature.etudiant.telephone }}</a></div>
+        <div><span>Formation</span><strong>{{ candidature.etudiant.filiere|default:"Non renseignée" }}</strong></div>
+        <div><span>Niveau</span><strong>{{ candidature.etudiant.get_niveau_etudes_display|default:"Non renseigné" }}</strong></div>
+        <div><span>Année</span><strong>{{ candidature.etudiant.get_annee_etudes_display|default:"Non renseignée" }}</strong></div>
+    </div>
+
+    {% if candidature.etudiant.competences %}
+        <div class="candidate-skills"><strong>Compétences</strong><p>{{ candidature.etudiant.competences|linebreaksbr }}</p></div>
+    {% endif %}
+
+    {% if candidature.lettre_motivation %}
+        <div class="candidate-letter">
+            <strong>Lettre de motivation</strong>
+            {{ candidature.lettre_motivation|linebreaksbr }}
+        </div>
+    {% endif %}
+
+    <div class="candidate-actions">
+        <div class="candidate-status-actions" aria-label="Décision sur la candidature de {{ candidature.etudiant.nom_complet }}">
+            {% include "offres/partials/entreprise/candidate_status_actions.html" with candidature=candidature url_retour=url_retour %}
+        </div>
+        <div class="candidate-doc-actions">
+            <a href="{% url 'detail_candidature_entreprise' candidature.id %}?retour={{ url_retour|urlencode }}" class="btn btn-outline btn-sm">Profil détaillé</a>
+            {% if candidature.cv or candidature.etudiant.cv %}
+                <a href="{% url 'telecharger_cv_candidature' candidature.id %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> Télécharger le CV
+                </a>
+            {% else %}
+                <span class="muted"><i class="bi bi-file-earmark-x" aria-hidden="true"></i> Aucun CV fourni</span>
+            {% endif %}
+        </div>
+    </div>
+</article>

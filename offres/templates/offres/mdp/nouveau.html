@@ -1,0 +1,24 @@
+{% extends "offres/base.html" %}
+{% block title %}Nouveau mot de passe | Kaay Job{% endblock %}
+{% block content %}
+<main id="contenu" class="auth">
+    {% include "offres/partials/auth_side.html" with variant="connexion" %}
+    <section class="auth-main">
+        <div class="auth-card">
+            <h1>Nouveau mot de passe</h1>
+            <p class="auth-intro">Choisissez un mot de passe solide que vous n'utilisez nulle part ailleurs.</p>
+{% if validlink %}
+            <form method="post" class="form" novalidate>
+                {% csrf_token %}
+                {% for field in form %}{% include "offres/partials/field.html" with field=field %}{% endfor %}
+                <button type="submit" class="btn btn-primary btn-block">Enregistrer</button>
+            </form>
+            <p class="auth-alt"><a href="{% url 'connexion' %}">Retour à la connexion</a></p>
+{% else %}
+            <div class="alert" role="alert">Ce lien est invalide ou a déjà été utilisé.</div>
+            <a href="{% url 'mot_de_passe_oublie' %}" class="btn btn-primary btn-block">Demander un nouveau lien</a>
+{% endif %}
+        </div>
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "offres/base.html" %}
+{% load kj_tags %}
+
+{% block title %}Mes candidatures | Kaay Job{% endblock %}
+{% block meta_description %}Consultez et suivez vos candidatures sur Kaay Job.{% endblock %}
+
+{% block content %}
+<main id="contenu" class="page">
+
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Espace candidat</span>
+            <h1>Mes candidatures</h1>
+            <p class="page-sub">Suivez vos démarches et consultez l'état de vos candidatures depuis un seul espace.</p>
+        </div>
+        <a href="{% url 'rechercher_offres' %}" class="btn btn-primary">Découvrir les offres</a>
+    </div>
+
+    <section class="stat-cards" aria-label="Résumé des candidatures">
+        <div class="stat-card"><i class="stat-ico tone-info bi bi-send" aria-hidden="true"></i><span>Total des candidatures</span><strong>{{ total_candidatures }}</strong><small>Candidature(s) enregistrée(s)</small></div>
+        <div class="stat-card"><i class="stat-ico tone-wait bi bi-hourglass-split" aria-hidden="true"></i><span>Sans décision</span><strong>{{ candidatures_attente }}</strong><small>Soumise(s) ou en cours d'étude</small></div>
+        <div class="stat-card"><i class="stat-ico tone-ok bi bi-check-circle" aria-hidden="true"></i><span>Acceptées</span><strong>{{ candidatures_acceptees }}</strong><small>Réponse(s) positive(s)</small></div>
+        <div class="stat-card"><i class="stat-ico tone-danger bi bi-x-circle" aria-hidden="true"></i><span>Refusées</span><strong>{{ candidatures_refusees }}</strong><small>Demande(s) refusée(s)</small></div>
+    </section>
+
+    <section class="card" style="margin-bottom:32px">
+        <h2>
+            Mes notifications
+            {% if notifications_non_lues > 0 %}<span class="notif-count">{{ notifications_non_lues }}</span>{% endif %}
+        </h2>
+        {% if notifications_non_lues > 0 %}
+            <form method="post" action="{% url 'notifications_tout_lire' %}" style="margin:6px 0 10px">{% csrf_token %}<button type="submit" class="btn btn-outline btn-sm">Tout marquer comme lu</button></form>
+        {% endif %}
+
+        {% if notifications %}
+            <div class="notif-list">
+                {% for notification in notifications %}
+                    <article class="notif{% if not notification.lu %} is-unread{% endif %}">
+                        <span class="notif-ico tone-{{ notification.couleur }}" aria-hidden="true"><i class="bi {{ notification.icone }}"></i></span>
+                        <div class="notif-body">
+                            <strong class="notif-title">{{ notification.titre }}{% if not notification.lu %} <span class="unread-dot" aria-label="Non lue"></span>{% endif %}</strong>
+                            <p>{{ notification.message }} <a class="link" href="#c{{ notification.candidature_id }}">Voir</a></p>
+                            <small>{{ notification.date_creation|depuis }} · {{ notification.date_creation|date:"d/m/Y à H:i" }}</small>
+                        </div>
+                        {% if not notification.lu %}
+                            <form method="post" action="{% url 'marquer_notification_lue' notification.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline btn-sm">Marquer comme lue</button>
+                            </form>
+                        {% else %}
+                            <span class="muted">✓ Lue</span>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted" style="margin-top:8px">Vous n'avez pas encore de notification.</p>
+        {% endif %}
+    </section>
+
+    <h2 class="section-title" style="margin-bottom:18px">Suivi de mes demandes</h2>
+
+    {% if candidatures %}
+        <div class="application-grid">
+            {% for candidature in candidatures %}
+                <article class="application" id="c{{ candidature.id }}">
+                    <div class="application-top">
+                        <span class="badge badge-info">{{ candidature.offre.get_type_contrat_display }}</span>
+                        {% if candidature.statut == 'en_attente' %}<span class="badge badge-wait">Soumise</span>
+                        {% elif candidature.statut == 'en_cours' %}<span class="badge badge-info">En cours d'étude</span>
+                        {% elif candidature.statut == 'acceptee' %}<span class="badge badge-ok">Acceptée</span>
+                        {% elif candidature.statut == 'refusee' %}<span class="badge badge-danger">Refusée</span>{% endif %}
+                    </div>
+
+                    <div>
+                        <h3>{{ candidature.offre.titre }}</h3>
+                        <p class="muted">{{ candidature.offre.entreprise }}</p>
+                    </div>
+
+                    <dl>
+                        <div><dt><i class="bi bi-geo-alt offer-location-icon" aria-hidden="true"></i> Localisation</dt><dd>{{ candidature.offre.localisation|default:"Non précisée" }}</dd></div>
+                        <div><dt><i class="bi bi-calendar-event offer-date-icon" aria-hidden="true"></i> Candidature</dt><dd>{{ candidature.date_candidature|date:"d/m/Y à H:i" }}</dd></div>
+                    </dl>
+
+                    <div class="application-foot">
+                        <a href="{% url 'detail_offre' candidature.offre.id %}" class="link">Consulter l'offre →</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">
+            <h3>Aucune candidature pour le moment</h3>
+            <p>Explorez les offres disponibles et envoyez votre première candidature.</p>
+            <a href="{% url 'rechercher_offres' %}" class="btn btn-primary">Découvrir les offres</a>
+        </div>
+    {% endif %}
+</main>
+{% endblock %}

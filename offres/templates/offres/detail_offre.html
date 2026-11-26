@@ -1,0 +1,114 @@
+{% extends "offres/base.html" %}
+
+{% block title %}{{ offre.titre }} | Kaay Job{% endblock %}
+
+{% block content %}
+<main id="contenu" class="page detail detail-page">
+    <a href="{% url 'rechercher_offres' %}" class="back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour aux offres</a>
+
+    <div class="detail-layout">
+
+        <article class="card detail-main">
+            <header class="detail-header">
+                <span class="avatar avatar-lg company-avatar" style="--hue: {{ offre.teinte }}" aria-hidden="true">{{ offre.initiales }}</span>
+                <div>
+                    <div class="detail-badges">
+                        <span class="badge badge-type type-{{ offre.type_contrat }}">{{ offre.get_type_contrat_display }}</span>
+                        {% if offre_active %}
+                            <span class="badge {% if offre.delai_urgent %}badge-wait{% else %}badge-ok{% endif %}">{% if offre.jours_restants == 0 %}Dernier jour{% else %}J-{{ offre.jours_restants }}{% endif %}</span>
+                        {% else %}
+                            <span class="badge badge-neutral">Clôturée</span>
+                        {% endif %}
+                    </div>
+                    <h1>{{ offre.titre }}</h1>
+                    <p class="detail-company"><i class="bi bi-building" aria-hidden="true"></i> {{ offre.entreprise }}</p>
+                </div>
+            </header>
+
+            {% if not offre_active %}
+                <p class="alert" role="status" style="margin:16px 0 0">Cette offre n'accepte plus de candidatures.</p>
+            {% endif %}
+
+            <div class="detail-infos">
+                <div class="detail-info detail-info-location">
+                    <i class="bi bi-geo-alt offer-location-icon" aria-hidden="true"></i>
+                    <span>Localisation</span>
+                    <strong>{{ offre.localisation|default:"Non précisée" }}</strong>
+                </div>
+                <div class="detail-info detail-info-date">
+                    <i class="bi bi-calendar-event offer-date-icon" aria-hidden="true"></i>
+                    <span>Candidatures jusqu’au</span>
+                    <strong class="offer-date-value">{% if offre.date_limite %}{{ offre.date_limite|date:"j F Y" }}{% else %}Non précisée{% endif %}</strong>
+                </div>
+                <div class="detail-info">
+                    <i class="bi bi-clock-history" aria-hidden="true"></i>
+                    <span>Publiée</span>
+                    <strong>{{ offre.anciennete|capfirst }}</strong>
+                </div>
+                {% if offre.secteur_libelle %}
+                <div class="detail-info">
+                    <i class="bi bi-folder2" aria-hidden="true"></i>
+                    <span>Secteur</span>
+                    <strong>{{ offre.secteur_libelle }}</strong>
+                </div>
+                {% endif %}
+            </div>
+
+            <section class="detail-description">
+                <h2>Description de l'offre</h2>
+                <p>{{ offre.description|linebreaksbr }}</p>
+            </section>
+        </article>
+
+        <aside class="detail-aside" aria-label="Candidature et informations">
+            <div class="card detail-apply">
+                <h2>Postuler</h2>
+                {% if peut_postuler %}
+                    <p class="muted">Envoyez votre CV et une lettre de motivation en quelques minutes.</p>
+                    <a href="{% url 'postuler' offre.id %}" class="btn btn-primary btn-lg btn-block"><i class="bi bi-send" aria-hidden="true"></i> Postuler à cette offre</a>
+                {% elif deja_postule %}
+                    <p class="muted"><i class="bi bi-check-circle" aria-hidden="true"></i> Vous avez déjà envoyé une candidature pour cette offre.</p>
+                    <a href="{% url 'mes_candidatures' %}" class="btn btn-primary btn-block">Consulter mes candidatures</a>
+                {% elif not offre_active %}
+                    <p class="muted">La date limite est passée ou cette offre a été fermée.</p>
+                {% elif user.is_authenticated %}
+                    <p class="muted">La candidature est réservée aux comptes étudiants.</p>
+                {% else %}
+                    <p class="muted">Connectez-vous pour déposer votre candidature.</p>
+                    <a href="{% url 'connexion' %}?next={{ request.path }}" class="btn btn-primary btn-block"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Se connecter pour postuler</a>
+                {% endif %}
+            </div>
+
+            <div class="card detail-company-card">
+                <h2>L'entreprise</h2>
+                <div class="company">
+                    <span class="avatar company-avatar" style="--hue: {{ offre.teinte }}" aria-hidden="true">{{ offre.initiales }}</span>
+                    <div class="company-txt">
+                        <strong>{{ offre.entreprise }}</strong>
+                        {% if offre.secteur_libelle %}<small>{{ offre.secteur_libelle }}</small>{% endif %}
+                    </div>
+                </div>
+                {% if offre.profil_entreprise and offre.profil_entreprise.description %}
+                    <p class="muted">{{ offre.profil_entreprise.description|truncatewords:30 }}</p>
+                {% endif %}
+            </div>
+
+            {% if similaires %}
+            <div class="card detail-similar">
+                <h2>Offres similaires</h2>
+                <ul class="similar-list">
+                    {% for o in similaires %}
+                    <li>
+                        <a href="{% url 'detail_offre' o.id %}">
+                            <span class="avatar company-avatar" style="--hue: {{ o.teinte }}" aria-hidden="true">{{ o.initiales }}</span>
+                            <span class="similar-txt"><strong>{{ o.titre }}</strong><small>{{ o.entreprise }} · {{ o.get_type_contrat_display }}</small></span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </aside>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,72 @@
+{# Carte d'une candidature côté entreprise (même style que les cartes d'offres). Paramètres : candidature, retour, avec_offre #}
+{% load kj_tags %}
+<article class="offer-card candidate" id="c{{ candidature.id }}" data-statut="{{ candidature.statut }}">
+    <div class="offer-card-top">
+        <div class="company">
+            <span class="avatar" style="--hue: {{ candidature.etudiant.nom_complet|teinte_nom }}" aria-hidden="true">{{ candidature.etudiant.nom_complet|initiales_nom }}</span>
+            <div class="company-txt">
+                <strong>{{ candidature.etudiant.nom_complet }}</strong>
+                <small><i class="bi bi-clock" aria-hidden="true"></i> Reçue {{ candidature.date_candidature|depuis|lower }}</small>
+            </div>
+        </div>
+        {% if candidature.statut == 'acceptee' %}<span class="badge badge-ok">{{ candidature.get_statut_display }}</span>
+        {% elif candidature.statut == 'refusee' %}<span class="badge badge-danger">{{ candidature.get_statut_display }}</span>
+        {% elif candidature.statut == 'en_cours' %}<span class="badge badge-info">{{ candidature.get_statut_display }}</span>
+        {% else %}<span class="badge badge-wait">{{ candidature.get_statut_display }}</span>{% endif %}
+    </div>
+
+    {% if avec_offre %}<h3><a href="{% url 'candidatures_offre' candidature.offre_id %}">{{ candidature.offre.titre }}</a></h3>{% endif %}
+
+    <ul class="meta">
+        <li><i class="bi bi-envelope" aria-hidden="true"></i> {{ candidature.etudiant.email }}</li>
+        <li><i class="bi bi-telephone" aria-hidden="true"></i> {{ candidature.etudiant.telephone }}</li>
+        <li><i class="bi bi-calendar-event" aria-hidden="true"></i> {{ candidature.date_candidature|date:"d/m/Y à H:i" }}</li>
+    </ul>
+
+    {% if candidature.lettre_motivation %}
+        <details class="candidate-letter">
+            <summary><strong>Lettre de motivation</strong></summary>
+            {{ candidature.lettre_motivation|linebreaksbr }}
+        </details>
+    {% endif %}
+
+    <div class="candidate-actions">
+        <div class="candidate-status-actions" role="group" aria-label="Décision sur la candidature de {{ candidature.etudiant.nom_complet }}">
+            <form method="post" action="{% url 'modifier_statut_candidature' candidature.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="statut" value="acceptee">
+                <input type="hidden" name="retour" value="{{ retour }}#c{{ candidature.id }}">
+                <button type="submit" class="btn btn-success-action btn-sm{% if candidature.statut == 'acceptee' %} is-current{% endif %}"{% if candidature.statut == 'acceptee' %} disabled aria-pressed="true"{% endif %}
+                        data-confirm="Confirmer l'acceptation de cette candidature ?">
+                    <i class="bi bi-check-circle" aria-hidden="true"></i> Accepter
+                </button>
+            </form>
+            <form method="post" action="{% url 'modifier_statut_candidature' candidature.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="statut" value="en_cours">
+                <input type="hidden" name="retour" value="{{ retour }}#c{{ candidature.id }}">
+                <button type="submit" class="btn btn-study btn-sm{% if candidature.statut == 'en_cours' %} is-current{% endif %}"{% if candidature.statut == 'en_cours' %} disabled aria-pressed="true"{% endif %}>
+                    <i class="bi bi-hourglass-split" aria-hidden="true"></i> En cours d'étude
+                </button>
+            </form>
+            <form method="post" action="{% url 'modifier_statut_candidature' candidature.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="statut" value="refusee">
+                <input type="hidden" name="retour" value="{{ retour }}#c{{ candidature.id }}">
+                <button type="submit" class="btn btn-danger btn-sm{% if candidature.statut == 'refusee' %} is-current{% endif %}"{% if candidature.statut == 'refusee' %} disabled aria-pressed="true"{% endif %}
+                        data-confirm="Confirmer le refus de cette candidature ?">
+                    <i class="bi bi-x-circle" aria-hidden="true"></i> Refuser
+                </button>
+            </form>
+        </div>
+        <div class="candidate-doc-actions">
+            {% if candidature.cv %}
+                <a href="{% url 'telecharger_cv_candidature' candidature.id %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> Télécharger le CV
+                </a>
+            {% else %}
+                <span class="muted"><i class="bi bi-file-earmark-x" aria-hidden="true"></i> Aucun CV fourni</span>
+            {% endif %}
+        </div>
+    </div>
+</article>

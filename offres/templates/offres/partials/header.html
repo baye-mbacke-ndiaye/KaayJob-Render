@@ -1,0 +1,90 @@
+{% load kj_tags %}
+{% load static %}
+{% with nom=request.resolver_match.url_name %}
+<header class="header">
+    <div class="header-inner">
+
+        <a href="{% url 'rechercher_offres' %}" class="logo" aria-label="Kaay Job — accueil">
+            <img src="{% static 'offres/logo-kaayjob.svg' %}" alt="" width="38" height="38">
+            <span>Kaay <span class="logo-accent">Job</span></span>
+        </a>
+
+        <button type="button" class="burger" data-burger aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu">
+            <span></span><span></span><span></span>
+        </button>
+
+        <nav class="nav" id="menu" aria-label="Navigation principale">
+
+            <a href="{% url 'rechercher_offres' %}#accueil" class="nav-link{% if nom == 'rechercher_offres' %} is-active{% endif %}" data-spy="accueil"{% if nom == 'rechercher_offres' %} aria-current="page"{% endif %}>Accueil</a>
+
+            <div class="dropdown">
+                <a href="{% url 'rechercher_offres' %}?tous=1#offres" class="nav-link" data-spy="offres">Offres d'emploi <span class="caret" aria-hidden="true">▾</span></a>
+                <div class="dropdown-menu">
+                    <a href="{% url 'rechercher_offres' %}?tous=1#offres">Toutes les offres</a>
+                    <a href="{% url 'rechercher_offres' %}?type=emploi#offres">Emplois</a>
+                    <a href="{% url 'rechercher_offres' %}?type=stage#offres">Stages</a>
+                    <a href="{% url 'rechercher_offres' %}?type=alternance#offres">Alternances</a>
+                </div>
+            </div>
+
+            {% if not user.is_authenticated %}
+                <a href="{% url 'rechercher_offres' %}#etapes" class="nav-link" data-spy="etapes">Comment ça marche</a>
+            {% endif %}
+            <a href="{% url 'rechercher_offres' %}#apropos" class="nav-link" data-spy="apropos">À propos</a>
+            <a href="{% url 'rechercher_offres' %}#contact" class="nav-link" data-spy="contact">Contact</a>
+
+            {% if user.is_authenticated %}
+
+                {% if user.is_staff %}
+                    <a href="{% url 'gestion_tableau_bord' %}" class="nav-link{% if 'gestion' in nom %} is-active{% endif %}"{% if 'gestion' in nom %} aria-current="page"{% endif %}>Administration</a>
+                {% endif %}
+
+                {% if user.profil_entreprise %}
+                    <a href="{% url 'tableau_bord_entreprise' %}" class="nav-link{% if nom == 'tableau_bord_entreprise' or nom == 'publier_offre' or nom == 'modifier_offre' %} is-active{% endif %}"{% if nom == 'tableau_bord_entreprise' or nom == 'publier_offre' or nom == 'modifier_offre' %} aria-current="page"{% endif %}>Mon espace</a>
+                    <a href="{% url 'candidatures_entreprise' %}" class="nav-link{% if nom == 'candidatures_entreprise' or nom == 'candidatures_offre' %} is-active{% endif %}"{% if nom == 'candidatures_entreprise' %} aria-current="page"{% endif %}>Candidatures</a>
+                {% elif user.profil_etudiant %}
+                    <a href="{% url 'mes_candidatures' %}" class="nav-link{% if nom == 'mes_candidatures' %} is-active{% endif %}"{% if nom == 'mes_candidatures' %} aria-current="page"{% endif %}>Candidatures</a>
+                    <a href="{% url 'modifier_profil_etudiant' %}" class="nav-link{% if nom == 'modifier_profil_etudiant' %} is-active{% endif %}"{% if nom == 'modifier_profil_etudiant' %} aria-current="page"{% endif %}>Mon profil</a>
+                {% endif %}
+
+                {% if cloche %}
+                <details class="bell">
+                    <summary class="bell-btn" aria-label="Notifications{% if cloche.non_lues %} : {{ cloche.non_lues }} non lue{{ cloche.non_lues|pluralize }}{% endif %}">
+                        <i class="bi bi-bell" aria-hidden="true"></i>
+                        {% if cloche.non_lues %}<span class="bell-count">{{ cloche.non_lues }}</span>{% endif %}
+                    </summary>
+                    <div class="bell-menu">
+                        <strong>Notifications</strong>
+                        {% for n in cloche.recentes %}
+                            <a class="bell-item{% if not n.lu %} is-unread{% endif %}" href="{% if cloche.espace == 'entreprise' %}{% url 'candidatures_offre' n.candidature.offre_id %}#c{{ n.candidature_id }}{% else %}{% url 'mes_candidatures' %}#c{{ n.candidature_id }}{% endif %}">
+                                <span class="notif-ico tone-{{ n.couleur }}" aria-hidden="true"><i class="bi {{ n.icone }}"></i></span>
+                                <span class="bell-item-body">
+                                    <strong>{{ n.titre }}</strong>
+                                    <span>{{ n.message }}</span>
+                                    <small>{{ n.date_creation|depuis }}</small>
+                                </span>
+                                {% if not n.lu %}<span class="unread-dot" aria-label="Non lue"></span>{% endif %}
+                            </a>
+                        {% empty %}
+                            <p class="muted">Aucune notification.</p>
+                        {% endfor %}
+                        {% if cloche.non_lues %}
+                        <form method="post" action="{% url 'notifications_tout_lire' %}">{% csrf_token %}<button type="submit" class="btn btn-outline btn-sm btn-block">Tout marquer comme lu</button></form>
+                        {% endif %}
+                    </div>
+                </details>
+                {% endif %}
+
+                <form method="post" action="{% url 'deconnexion' %}" class="nav-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost">Déconnexion</button>
+                </form>
+
+            {% else %}
+                <a href="{% url 'connexion' %}" class="btn btn-primary"{% if nom == 'connexion' or nom == 'inscription' or nom == 'inscription_entreprise' %} aria-current="page"{% endif %}>Connexion / Inscription</a>
+            {% endif %}
+
+        </nav>
+    </div>
+</header>
+{% endwith %}

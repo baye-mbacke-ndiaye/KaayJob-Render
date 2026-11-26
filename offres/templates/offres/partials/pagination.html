@@ -1,0 +1,12 @@
+{% load kj_tags %}
+{% if page_obj and page_obj.paginator.num_pages > 1 %}
+<nav class="pager" aria-label="Pagination">
+    {% if page_obj.has_previous %}
+        <a class="btn btn-outline btn-sm" href="{% url_page page_obj.previous_page_number %}{{ ancre }}" rel="prev"><i class="bi bi-chevron-left" aria-hidden="true"></i> Précédent</a>
+    {% endif %}
+    <span class="pager-info">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a class="btn btn-outline btn-sm" href="{% url_page page_obj.next_page_number %}{{ ancre }}" rel="next">Suivant <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+    {% endif %}
+</nav>
+{% endif %}

@@ -1,0 +1,114 @@
+{% extends "offres/base.html" %}
+
+{% block title %}{% if offre %}Candidats · {{ offre.titre }}{% else %}Candidats | Kaay Job{% endif %}{% endblock %}
+
+{% block content %}
+<main class="page enterprise-dashboard candidates-page">
+    <a href="{% url 'tableau_bord_entreprise' %}" class="back">← Retour au tableau de bord</a>
+
+    <header class="enterprise-welcome">
+        <div class="enterprise-welcome-copy">
+            <span class="eyebrow">Espace recrutement · {{ profil.nom }}</span>
+            <h1>{% if offre %}Candidats — {{ offre.titre }}{% else %}Gestion des candidats{% endif %}</h1>
+            <p>Retrouvez les candidatures reçues et suivez chaque étape de votre recrutement.</p>
+        </div>
+        <span class="enterprise-count">{{ candidatures|length }} résultat{{ candidatures|length|pluralize }}</span>
+    </header>
+
+    <section class="enterprise-panel hiring-insights" aria-labelledby="candidate-stats-title">
+        <div class="enterprise-section-head">
+            <div>
+                <span class="eyebrow">{% if offre_selectionnee %}{{ offre_selectionnee.titre }}{% else %}Tous vos recrutements{% endif %}</span>
+                <h2 id="candidate-stats-title">Indicateurs de candidatures</h2>
+            </div>
+            <span class="enterprise-count">{{ statistiques.total }} candidature{{ statistiques.total|pluralize }}</span>
+        </div>
+        {% if statistiques.total %}
+            <div class="hiring-chart" role="list" aria-label="Candidatures par statut">
+                {% for ligne in statistiques.repartition %}
+                    <div class="hiring-chart-row" role="listitem">
+                        <div class="hiring-chart-label">
+                            <span>{{ ligne.libelle }}</span>
+                            <strong>{{ ligne.nombre }}</strong>
+                        </div>
+                        <div class="hiring-chart-track" aria-hidden="true">
+                            <span class="hiring-chart-bar status-{{ ligne.statut }}" style="width: {{ ligne.pourcentage }}%"></span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="enterprise-empty-notifications">
+                <span class="enterprise-notification-icon"><i class="bi bi-bar-chart" aria-hidden="true"></i></span>
+                <p>Aucune candidature à analyser pour le moment.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="enterprise-panel" aria-labelledby="candidate-list-title">
+        <div class="enterprise-section-head">
+            <div>
+                <span class="eyebrow">Candidathèque entreprise</span>
+                <h2 id="candidate-list-title">Candidatures reçues</h2>
+            </div>
+        </div>
+
+        <form method="get" class="candidate-filters" aria-label="Rechercher et filtrer les candidatures">
+            <label>
+                <span>Recherche</span>
+                <input type="search" name="q" value="{{ recherche }}" class="input" placeholder="Nom, e-mail ou formation">
+            </label>
+            {% if not offre %}
+                <label>
+                    <span>Offre</span>
+                    <select name="offre" class="input">
+                        <option value="">Toutes mes offres</option>
+                        {% for option_offre in offres %}
+                            <option value="{{ option_offre.id }}"{% if option_offre.id == offre_filtre %} selected{% endif %}>{{ option_offre.titre }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+            {% endif %}
+            <label>
+                <span>Statut</span>
+                <select name="statut" class="input">
+                    <option value="">Toutes les candidatures</option>
+                    {% for valeur, libelle in statuts %}
+                        <option value="{{ valeur }}"{% if valeur == statut_filtre %} selected{% endif %}>{% if valeur == "en_attente" %}En attente{% else %}{{ libelle }}{% endif %}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>Trier par</span>
+                <select name="tri" class="input">
+                    <option value="date"{% if tri == "date" %} selected{% endif %}>Plus récentes</option>
+                    <option value="date_ancienne"{% if tri == "date_ancienne" %} selected{% endif %}>Plus anciennes</option>
+                    <option value="nom"{% if tri == "nom" %} selected{% endif %}>Nom du candidat</option>
+                    <option value="statut"{% if tri == "statut" %} selected{% endif %}>Statut</option>
+                </select>
+            </label>
+            <div class="candidate-filter-actions">
+                <button type="submit" class="btn btn-primary">Appliquer</button>
+                {% if offre %}
+                    <a href="{% url 'candidatures_offre' offre.id %}" class="btn btn-outline">Effacer</a>
+                {% else %}
+                    <a href="{% url 'candidatures_entreprise' %}" class="btn btn-outline">Effacer</a>
+                {% endif %}
+            </div>
+        </form>
+
+        {% if candidatures %}
+            <div class="candidate-list">
+                {% for candidature in candidatures %}
+                    {% include "offres/partials/entreprise/candidate_card.html" with candidature=candidature url_retour=url_retour %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty enterprise-empty-applications">
+                <h3>Aucun candidat trouvé</h3>
+                <p>Essayez de modifier vos filtres ou attendez de nouvelles candidatures.</p>
+            </div>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}
