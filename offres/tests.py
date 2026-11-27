@@ -840,6 +840,24 @@ class BaseRefonte(TestCase):
         return Candidature.objects.create(etudiant=etu, offre=offre, statut=statut)
 
 
+class HeaderAccountButtonTests(BaseRefonte):
+    def test_bouton_compte_affiche_le_nom_du_profil_connecte(self):
+        utilisateurs = (
+            (self.user_a, "Alpha"),
+            (self.user_e1, "Awa Sow"),
+            (self.staff, "admin1"),
+        )
+        for utilisateur, nom in utilisateurs:
+            with self.subTest(nom=nom):
+                self.client.force_login(utilisateur)
+                response = self.client.get(reverse("rechercher_offres"))
+                self.assertContains(response, 'class="account-toggle"')
+                self.assertContains(response, f'<span class="account-name">{nom}</span>', html=True)
+                self.assertContains(response, 'aria-controls="account-menu"')
+                self.assertContains(response, '<button type="submit">Déconnexion</button>', html=True)
+                self.assertContains(response, 'class="account"')
+
+
 class ConnexionSecuriteTests(BaseRefonte):
     def test_next_sur_est_respecte_apres_connexion(self):
         url = reverse("connexion") + "?next=" + reverse("candidatures_entreprise")

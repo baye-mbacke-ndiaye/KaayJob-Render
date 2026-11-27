@@ -41,6 +41,23 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    const account = document.querySelector(".account");
+    if (account) {
+        const accountToggle = account.querySelector(".account-toggle");
+        account.addEventListener("toggle", () => {
+            accountToggle.setAttribute("aria-expanded", String(account.open));
+        });
+        document.addEventListener("click", (event) => {
+            if (account.open && !account.contains(event.target)) account.open = false;
+        });
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && account.open) {
+                account.open = false;
+                accountToggle.focus();
+            }
+        });
+    }
+
     document.querySelectorAll("[data-file-picker]").forEach((picker) => {
         const input = picker.querySelector('input[type="file"]');
         const clearButton = picker.querySelector("[data-clear-file]");
