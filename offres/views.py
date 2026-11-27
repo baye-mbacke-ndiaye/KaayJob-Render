@@ -1185,7 +1185,9 @@ def marquer_notification_lue(request, notification_id):
         "Notification marquée comme lue."
     )
 
-    return redirect("mes_candidatures")
+    return redirect(
+        f"{reverse('mes_candidatures')}#c{notification.candidature_id}"
+    )
 
 
 @login_required
@@ -1205,7 +1207,10 @@ def marquer_notification_entreprise_lue(request, notification_id):
     notification.lu = True
     notification.save(update_fields=["lu"])
 
-    return redirect("tableau_bord_entreprise")
+    return redirect(
+        f"{reverse('candidatures_offre', args=[notification.candidature.offre_id])}"
+        f"#c{notification.candidature_id}"
+    )
 
 @login_required
 @require_POST

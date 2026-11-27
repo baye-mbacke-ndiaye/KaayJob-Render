@@ -1043,6 +1043,59 @@ class ProfilEntrepriseTests(BaseRefonte):
 
 
 class NotificationsCloche(BaseRefonte):
+    def test_clic_sur_notification_la_marque_lue_et_ouvre_la_candidature(self):
+        candidature = self.candidature(self.etu1, self.offre_a)
+        notification_etudiant = NotificationCandidature.objects.create(
+            etudiant=self.etu1,
+            candidature=candidature,
+            message="Votre candidature a été acceptée.",
+        )
+        notification_entreprise = NotificationEntreprise.objects.create(
+            entreprise=self.ent_a,
+            candidature=candidature,
+            message="Nouvelle candidature.",
+        )
+
+        self.client.force_login(self.user_e1)
+        response = self.client.get(reverse("rechercher_offres"))
+        self.assertContains(
+            response,
+            reverse("marquer_notification_lue", args=[notification_etudiant.pk]),
+        )
+        response = self.client.post(
+            reverse("marquer_notification_lue", args=[notification_etudiant.pk])
+        )
+        self.assertRedirects(
+            response,
+            f"{reverse('mes_candidatures')}#c{candidature.pk}",
+            fetch_redirect_response=False,
+        )
+        notification_etudiant.refresh_from_db()
+        self.assertTrue(notification_etudiant.lu)
+
+        self.client.force_login(self.user_a)
+        response = self.client.get(reverse("rechercher_offres"))
+        self.assertContains(
+            response,
+            reverse(
+                "marquer_notification_entreprise_lue",
+                args=[notification_entreprise.pk],
+            ),
+        )
+        response = self.client.post(
+            reverse(
+                "marquer_notification_entreprise_lue",
+                args=[notification_entreprise.pk],
+            )
+        )
+        self.assertRedirects(
+            response,
+            f"{reverse('candidatures_offre', args=[self.offre_a.pk])}#c{candidature.pk}",
+            fetch_redirect_response=False,
+        )
+        notification_entreprise.refresh_from_db()
+        self.assertTrue(notification_entreprise.lu)
+
     def test_compteur_et_tout_lire_cote_etudiant(self):
         c = self.candidature(self.etu1, self.offre_a)
         c.changer_statut("acceptee")

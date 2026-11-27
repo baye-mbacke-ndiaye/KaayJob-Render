@@ -54,22 +54,39 @@
                         {% if cloche.non_lues %}<span class="bell-count">{{ cloche.non_lues }}</span>{% endif %}
                     </summary>
                     <div class="bell-menu">
-                        <strong>Notifications</strong>
+                        <div class="bell-menu-header">
+                            <div>
+                                <strong>Notifications</strong>
+                                <small>Vos dernières mises à jour</small>
+                            </div>
+                            {% if cloche.non_lues %}
+                                <span class="bell-unread-count">{{ cloche.non_lues }} non lue{{ cloche.non_lues|pluralize:"s" }}</span>
+                            {% endif %}
+                        </div>
                         {% for n in cloche.recentes %}
-                            <a class="bell-item{% if not n.lu %} is-unread{% endif %}" href="{% if cloche.espace == 'entreprise' %}{% url 'candidatures_offre' n.candidature.offre_id %}#c{{ n.candidature_id }}{% else %}{% url 'mes_candidatures' %}#c{{ n.candidature_id }}{% endif %}">
-                                <span class="notif-ico tone-{{ n.couleur }}" aria-hidden="true"><i class="bi {{ n.icone }}"></i></span>
-                                <span class="bell-item-body">
-                                    <strong>{{ n.titre }}</strong>
-                                    <span>{{ n.message }}</span>
-                                    <small>{{ n.date_creation|depuis }}</small>
-                                </span>
-                                {% if not n.lu %}<span class="unread-dot" aria-label="Non lue"></span>{% endif %}
-                            </a>
+                            <form class="bell-item-form" method="post" action="{% if cloche.espace == 'entreprise' %}{% url 'marquer_notification_entreprise_lue' n.id %}{% else %}{% url 'marquer_notification_lue' n.id %}{% endif %}">
+                                {% csrf_token %}
+                                <button class="bell-item{% if not n.lu %} is-unread{% endif %}" type="submit">
+                                    <span class="notif-ico tone-{{ n.couleur }}" aria-hidden="true"><i class="bi {{ n.icone }}"></i></span>
+                                    <span class="bell-item-body">
+                                        <strong>{{ n.titre }}</strong>
+                                        <span>{{ n.message }}</span>
+                                        <small>{{ n.date_creation|depuis }}</small>
+                                    </span>
+                                    {% if not n.lu %}<span class="unread-dot" aria-label="Non lue"></span>{% endif %}
+                                </button>
+                            </form>
                         {% empty %}
-                            <p class="muted">Aucune notification.</p>
+                            <div class="bell-empty">
+                                <i class="bi bi-bell-slash" aria-hidden="true"></i>
+                                <span>Aucune notification pour le moment.</span>
+                            </div>
                         {% endfor %}
                         {% if cloche.non_lues %}
-                        <form method="post" action="{% url 'notifications_tout_lire' %}">{% csrf_token %}<button type="submit" class="btn btn-outline btn-sm btn-block">Tout marquer comme lu</button></form>
+                            <form class="bell-read-all" method="post" action="{% url 'notifications_tout_lire' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline btn-sm btn-block">Tout marquer comme lu</button>
+                            </form>
                         {% endif %}
                     </div>
                 </details>
