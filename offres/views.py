@@ -781,8 +781,10 @@ def tableau_bord_entreprise(request):
     candidatures_en_cours = chiffres["en_cours"]
     candidatures_acceptees = chiffres["acceptees"]
     candidatures_refusees = chiffres["refusees"]
-    # Candidatures sans décision, les plus récentes d'abord.
-    a_traiter = candidatures_entreprise.select_related(
+    # Candidatures nécessitant encore un suivi (en attente ou en cours).
+    a_traiter = candidatures_entreprise.filter(
+        statut__in=("en_attente", "en_cours")
+    ).select_related(
         "etudiant", "offre"
     ).order_by("-date_candidature")[:8]
     total = nombre_candidatures or 1
@@ -1302,6 +1304,10 @@ def contact(request):
         return redirect(retour)
 
     form = ContactForm(request.POST)
+    # Compter aussi les tentatives invalides afin qu'elles ne puissent pas
+    # contourner la limite en envoyant des formulaires mal remplis.
+    securite.enregistrer_tentative(request, "contact", 3600)
+
     if not form.is_valid():
         messages.error(
             request,
@@ -1326,7 +1332,6 @@ def contact(request):
     except Exception:
         messages.error(request, "Le message n'a pas pu être envoyé. Réessayez dans quelques instants.")
     else:
-        securite.enregistrer_tentative(request, "contact", 3600)
         messages.success(request, "Merci ! Votre message a bien été envoyé. Nous vous répondrons rapidement.")
     return redirect(retour)
 
@@ -1358,9 +1363,18 @@ def exporter_candidatures(request, offre_id):
     reponse.write("\ufeff")  # BOM pour qu'Excel lise bien les accents
     ecrivain = csv.writer(reponse, delimiter=";")
     ecrivain.writerow(["Nom", "E-mail", "Téléphone", "Statut", "Date de candidature"])
+    # Neutraliser les cellules susceptibles d'être interprétées comme des
+    # formules par Excel/LibreOffice (CSV injection).
+    def cellule_csv(valeur):
+        texte = str(valeur or "")
+        if texte.startswith(("=", "+", "-", "@", "\t", "\r")):
+            return "\t" + texte
+        return texte
+
     for c in offre.candidatures.select_related("etudiant").order_by("-date_candidature"):
         ecrivain.writerow([
-            c.etudiant.nom_complet, c.etudiant.email, c.etudiant.telephone,
-            c.get_statut_display(), c.date_candidature.strftime("%d/%m/%Y %H:%M"),
+            cellule_csv(c.etudiant.nom_complet), cellule_csv(c.etudiant.email),
+            cellule_csv(c.etudiant.telephone), cellule_csv(c.get_statut_display()),
+            cellule_csv(c.date_candidature.strftime("%d/%m/%Y %H:%M")),
         ])
     return reponse
