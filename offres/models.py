@@ -5,6 +5,12 @@ from django.utils import timezone
 
 
 class Offre(models.Model):
+    class Meta:
+        indexes = [
+            models.Index(fields=['statut', 'date_limite'], name='offre_public_idx'),
+            models.Index(fields=['type_contrat', 'date_limite'], name='offre_type_idx'),
+            models.Index(fields=['localisation', 'date_limite'], name='offre_lieu_idx'),
+        ]
 
     TYPE_CHOIX = [
         ('emploi', 'Emploi'),

@@ -147,6 +147,10 @@ class InscriptionEtudiantForm(UserCreationForm):
             raise forms.ValidationError(
                 "Cette adresse e-mail est déjà enregistrée."
             )
+        if ProfilEntreprise.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                "Cette adresse e-mail est déjà enregistrée."
+            )
 
         return email
 
@@ -156,6 +160,10 @@ class InscriptionEtudiantForm(UserCreationForm):
         telephone = self.cleaned_data["telephone"].strip()
 
         if ProfilEtudiant.objects.filter(telephone=telephone).exists():
+            raise forms.ValidationError(
+                "Ce numéro de téléphone est déjà utilisé."
+            )
+        if ProfilEntreprise.objects.filter(telephone=telephone).exists():
             raise forms.ValidationError(
                 "Ce numéro de téléphone est déjà utilisé."
             )
@@ -245,6 +253,10 @@ class ProfilEtudiantForm(forms.ModelForm):
             raise forms.ValidationError(
                 "Cette adresse e-mail est déjà utilisée par un autre étudiant."
             )
+        if ProfilEntreprise.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                "Cette adresse e-mail est déjà utilisée par un autre compte."
+            )
 
         # Retourner l'adresse si toutes les vérifications sont correctes.
         return email
@@ -257,7 +269,11 @@ class ProfilEtudiantForm(forms.ModelForm):
             telephone=telephone
         ).exclude(pk=self.instance.pk).exists()
 
-        if doublon:
+        doublon_entreprise = ProfilEntreprise.objects.filter(
+            telephone=telephone
+        ).exists()
+
+        if doublon or doublon_entreprise:
             raise forms.ValidationError(
                 "Ce numéro de téléphone est déjà utilisé."
             )
@@ -402,6 +418,10 @@ class InscriptionEntrepriseForm(UserCreationForm):
             raise forms.ValidationError(
                 "Cette adresse e-mail est déjà enregistrée."
             )
+        if ProfilEtudiant.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                "Cette adresse e-mail est déjà enregistrée."
+            )
 
         return email
 
@@ -412,6 +432,10 @@ class InscriptionEntrepriseForm(UserCreationForm):
         if ProfilEntreprise.objects.filter(
             telephone=telephone
         ).exists():
+            raise forms.ValidationError(
+                "Ce numéro de téléphone est déjà utilisé."
+            )
+        if ProfilEtudiant.objects.filter(telephone=telephone).exists():
             raise forms.ValidationError(
                 "Ce numéro de téléphone est déjà utilisé."
             )
@@ -478,6 +502,10 @@ class ProfilEntrepriseForm(forms.ModelForm):
             raise forms.ValidationError(
                 "Cette adresse e-mail est déjà enregistrée."
             )
+        if ProfilEtudiant.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                "Cette adresse e-mail est déjà utilisée par un autre compte."
+            )
 
         return email
 
@@ -487,6 +515,8 @@ class ProfilEntrepriseForm(forms.ModelForm):
         if ProfilEntreprise.objects.filter(telephone=telephone).exclude(
             pk=self.instance.pk
         ).exists():
+            raise forms.ValidationError("Ce numéro de téléphone est déjà utilisé.")
+        if ProfilEtudiant.objects.filter(telephone=telephone).exists():
             raise forms.ValidationError("Ce numéro de téléphone est déjà utilisé.")
 
         return telephone

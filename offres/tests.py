@@ -12,7 +12,13 @@ from django.urls import reverse
 from django.utils.formats import date_format
 from django.utils import timezone
 
-from .forms import OffreForm, REGIONS_SENEGAL
+from .forms import (
+    CandidatureForm,
+    OffreForm,
+    ProfilEntrepriseForm,
+    ProfilEtudiantForm,
+    REGIONS_SENEGAL,
+)
 from .models import (
     ActionAdmin,
     Candidature,
@@ -1312,6 +1318,43 @@ class AmeliorationsTests(TestCase):
 
     def test_lien_connexion_vers_mot_de_passe_oublie(self):
         self.assertContains(self.client.get(reverse("connexion")), reverse("mot_de_passe_oublie"))
+
+    def test_section_equipe_affiche_les_cinq_membres(self):
+        response = self.client.get(reverse("rechercher_offres"))
+        self.assertContains(response, "L'équipe Kaay Job")
+        self.assertContains(response, "Cheikhouna Ndiaye")
+        self.assertContains(response, "Mbacke Ndiaye")
+        self.assertContains(response, "Ngoné Faye")
+        self.assertContains(response, "Moussa Ndiaye")
+        self.assertContains(response, "Mariétou Sy")
+        self.assertContains(response, "Membre de l'équipe projet")
+        self.assertContains(response, 'class="team-list"', html=False)
+
+    def test_candidature_refuse_un_fichier_non_pdf(self):
+        fichier = SimpleUploadedFile(
+            "cv.pdf",
+            b"ceci n'est pas un PDF",
+            content_type="application/pdf",
+        )
+        form = CandidatureForm(data={"lettre_motivation": "Motivation"}, files={"cv": fichier})
+        self.assertFalse(form.is_valid())
+        self.assertIn("cv", form.errors)
+
+    def test_numero_etudiant_ne_peut_pas_appartenir_a_une_entreprise(self):
+        form = ProfilEtudiantForm(
+            data={
+                "nom_complet": "Étudiant Modifié",
+                "email": "etu_x@example.com",
+                "telephone": self.ent.telephone,
+                "niveau_etudes": "licence",
+                "filiere": "Informatique",
+                "annee_etudes": "2e",
+                "competences": "",
+            },
+            instance=self.etu,
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("telephone", form.errors)
 
     def test_export_csv_reserve_au_proprietaire_de_l_offre(self):
         Candidature.objects.create(etudiant=self.etu, offre=self.offre)
