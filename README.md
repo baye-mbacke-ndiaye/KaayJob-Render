@@ -1,4 +1,4 @@
-# Kaay Job — Plateforme de gestion des stages et des offres d’emploi
+﻿# Kaay Job — Plateforme de gestion des stages et des offres d’emploi
 
 Kaay Job met en relation les étudiants et les entreprises pour la publication d’offres d’emploi, de stage et d’alternance, le dépôt de candidatures et le suivi de leur traitement.
 
@@ -94,7 +94,7 @@ python manage.py check
 python manage.py test offres
 ```
 
-Les 109 tests automatisés couvrent notamment la publication immédiate, les droits d'accès, la clôture, les candidatures, les notifications, les courriels, la réinitialisation du mot de passe, l'export CSV et l'administration. Le résultat doit être vérifié sur l'environnement local après installation des dépendances.
+Les 115 tests automatisés couvrent notamment la publication immédiate, les droits d'accès, la clôture, les candidatures, les notifications, les courriels, la réinitialisation du mot de passe, l'export CSV et l'administration. Le résultat doit être vérifié sur l'environnement local après installation des dépendances.
 
 ## 8. Configuration de production
 
@@ -179,3 +179,4 @@ python manage.py check --deploy
 Les CV (`media/`) ne sont jamais servis directement : le téléchargement passe par une vue protégée. Prévoir un stockage privé et des sauvegardes. Limiter les tentatives de connexion repose sur le cache Django ; avec plusieurs serveurs, configurer un cache partagé.
 
 Version testée : Django 6.1 (compatible 5.2 et plus, `requirements.txt`).
+
