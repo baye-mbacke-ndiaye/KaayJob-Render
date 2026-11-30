@@ -898,6 +898,7 @@ def modifier_offre(request, offre_id):
 
 
 @login_required
+@require_POST
 def cloturer_offre(request, offre_id):
 
     profil = _profil_entreprise_ou_redirection(request)
@@ -921,6 +922,25 @@ def cloturer_offre(request, offre_id):
                 f"L'offre « {offre.titre} » a été clôturée."
             )
 
+    return redirect("tableau_bord_entreprise")
+
+
+@login_required
+@require_POST
+def supprimer_offre(request, offre_id):
+    """Supprime définitivement une offre appartenant à l'entreprise connectée."""
+    profil = _profil_entreprise_ou_redirection(request)
+    if profil is None:
+        return redirect("rechercher_offres")
+
+    offre = get_object_or_404(
+        Offre,
+        id=offre_id,
+        profil_entreprise=profil,
+    )
+    titre = offre.titre
+    offre.delete()
+    messages.success(request, f"L'offre « {titre} » a été supprimée.")
     return redirect("tableau_bord_entreprise")
 
 

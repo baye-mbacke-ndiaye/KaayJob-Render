@@ -87,6 +87,12 @@ path(
 ),
 
 path(
+    "entreprise/offre/<int:offre_id>/supprimer/",
+    views.supprimer_offre,
+    name="supprimer_offre"
+),
+
+path(
     "entreprise/candidatures/<int:offre_id>/",
     views.candidatures_offre,
     name="candidatures_offre"

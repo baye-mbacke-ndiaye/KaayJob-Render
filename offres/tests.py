@@ -399,6 +399,26 @@ class GestionOffresEntrepriseTests(TestCase):
         self.offre.refresh_from_db()
         self.assertEqual(self.offre.statut, "fermee")
 
+    def test_entreprise_supprime_ses_offres_en_post(self):
+        self.client.force_login(self.user_a)
+        reponse = self.client.post(reverse("supprimer_offre", args=[self.offre.pk]))
+        self.assertRedirects(reponse, reverse("tableau_bord_entreprise"))
+        self.assertFalse(Offre.objects.filter(pk=self.offre.pk).exists())
+
+        autre_offre = Offre.objects.create(
+            titre="Offre protégée",
+            entreprise=self.profil_b.nom,
+            profil_entreprise=self.profil_b,
+            description="Description",
+            type_contrat="emploi",
+            localisation="Dakar",
+            date_limite=timezone.localdate() + timedelta(days=5),
+        )
+        self.assertEqual(
+            self.client.post(reverse("supprimer_offre", args=[autre_offre.pk])).status_code,
+            404,
+        )
+
     def test_une_autre_entreprise_ne_peut_ni_modifier_ni_cloturer(self):
         self.client.force_login(self.user_b)
         self.assertEqual(

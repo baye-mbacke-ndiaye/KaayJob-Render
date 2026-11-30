@@ -155,6 +155,10 @@
                     <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-lock" aria-hidden="true"></i> Clôturer</button>
                 </form>
                 {% endif %}
+                <form method="post" action="{% url 'supprimer_offre' offre.id %}" data-confirm="Supprimer définitivement cette offre et toutes ses candidatures ?">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline btn-sm"><i class="bi bi-trash" aria-hidden="true"></i> Supprimer</button>
+                </form>
             </div>
         </article>
         {% endfor %}
