@@ -15,7 +15,6 @@ from django.utils import timezone
 from .forms import (
     CandidatureForm,
     OffreForm,
-    ProfilEntrepriseForm,
     ProfilEtudiantForm,
     REGIONS_SENEGAL,
 )
