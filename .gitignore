@@ -8,3 +8,6 @@ sauvegarde_*.json
 media/
 staticfiles/
 .env
+
+.venv_render/
+config/settings.py.bak
