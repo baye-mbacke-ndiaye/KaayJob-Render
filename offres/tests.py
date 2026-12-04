@@ -32,6 +32,34 @@ from .models import (
 User = get_user_model()
 
 
+class RobotsTxtTests(TestCase):
+    def test_robots_txt_est_du_texte_et_cible_les_espaces_prives(self):
+        response = self.client.get("/robots.txt")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "text/plain; charset=utf-8")
+        contenu = response.content.decode()
+        self.assertIn("Allow: /", contenu)
+        self.assertIn("Disallow: /admin/", contenu)
+        self.assertIn("Disallow: /connexion/", contenu)
+        self.assertIn("Disallow: /inscription/", contenu)
+        self.assertIn("Disallow: /gestion/", contenu)
+        self.assertIn("Disallow: /mes-candidatures/", contenu)
+        self.assertIn("Disallow: /offre/*/postuler/", contenu)
+        self.assertNotIn("Disallow: /offre/\n", contenu)
+        self.assertIn(
+            "Sitemap: https://kaayjob-render.onrender.com/sitemap.xml",
+            contenu,
+        )
+        self.assertNotIn("<html", contenu.lower())
+
+    def test_sitemap_existant_reste_accessible(self):
+        response = self.client.get("/sitemap.xml")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response["Content-Type"].startswith("application/xml"))
+
+
 class OffrePagesTests(TestCase):
     def setUp(self):
         self.entreprise_user = User.objects.create_user(

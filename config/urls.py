@@ -4,6 +4,7 @@ from django.urls import path, include
 from django.contrib.sitemaps.views import sitemap
 
 from offres.sitemaps import StaticViewSitemap, OffreSitemap
+from offres import views
 
 sitemaps = {
     "pages": StaticViewSitemap,
@@ -12,6 +13,7 @@ sitemaps = {
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("robots.txt", views.robots_txt, name="robots_txt"),
     path("", include("offres.urls")),
     path(
         "sitemap.xml",

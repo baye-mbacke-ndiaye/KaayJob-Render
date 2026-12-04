@@ -47,6 +47,33 @@ from .models import (
 )
 
 
+def robots_txt(request):
+    contenu = """User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /connexion/
+Disallow: /inscription/
+Disallow: /inscription-entreprise/
+Disallow: /deconnexion/
+Disallow: /gestion/
+Disallow: /mes-candidatures/
+Disallow: /mon-profil/
+Disallow: /tableau-bord-entreprise/
+Disallow: /publier-offre/
+Disallow: /entreprise/
+Disallow: /candidature/
+Disallow: /notification/
+Disallow: /notifications/
+Disallow: /offre/*/postuler/
+Disallow: /mot-de-passe-oublie/
+Disallow: /mot-de-passe/reinitialiser/
+Disallow: /mot-de-passe/termine/
+
+Sitemap: https://kaayjob-render.onrender.com/sitemap.xml
+"""
+    return HttpResponse(contenu, content_type="text/plain; charset=utf-8")
+
+
 # ============================================================
 # PARTIE 1 : RECHERCHE D'EMPLOI ET DE STAGE
 # ============================================================
